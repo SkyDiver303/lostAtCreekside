@@ -52,7 +52,7 @@ function Footnote() {
                   reserved.
                 </p>
                 <p>
-                  V Beta 1.0.0
+                  V Beta 1.0.1
                 </p>
               </Col>
             </Row>

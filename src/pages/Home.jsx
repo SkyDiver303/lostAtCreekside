@@ -52,13 +52,13 @@ const Home = () => {
               {
                 title: "Lost And Found Database",
                 desc: "TEMP",
-                img: "../images/temp.webp",
+                img: "../images/temp.jpg",
                 button: "TEMP",
               },
               {
                 title: "Submit Item",
                 desc: "TEMP",
-                img: "../images/temp.webp",
+                img: "../images/temp.jpg",
                 button: "TEMP",
               },
             ].map((box, index) => (
@@ -115,19 +115,19 @@ const Home = () => {
                 name: "Sergio Perez",
                 role: "Administrator ",
                 quote: "TEMP",
-                img: "../images/temp.webp",
+                img: "../images/temp.jpg",
               },
               {
                 name: "Colten Herta",
                 role: "Student",
                 quote: "TEMP",
-                img: "../images/temp.webp",
+                img: "../images/temp.jpg",
               },
               {
                 name: "Oliver",
                 role: "Student",
                 quote: "TEMP",
-                img: "../images/temp.webp",
+                img: "../images/temp.jpg",
               },
             ].map((story, index) => (
               <Col md={4} key={index} className="mb-4">
