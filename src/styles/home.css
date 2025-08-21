@@ -1,0 +1,114 @@
+.main-content {
+  font-family: 'Arial', sans-serif;
+}
+
+.hero-section {
+  position: relative;
+  background-image: url('../images/creekbuilding.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  padding: 80px 0;
+  color: #fff;
+  text-align: center;
+  height: 450px;
+  overflow: hidden; 
+}
+.hero-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5); 
+  z-index: 1; 
+}
+.hero-section > * {
+  position: relative;
+  z-index: 2; 
+}
+
+.feature-card,
+.step-card,
+.story-card {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s;
+}
+
+.feature-card:hover,
+.step-card:hover,
+.story-card:hover {
+  transform: translateY(-5px);
+}
+
+.impact-section {
+  background: #a30f0f;
+  padding: 60px 0;
+}
+
+.impact-section h4 {
+  font-size: 2rem;
+  margin-bottom: 10px;
+}
+
+.apply-post-box {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.box-overlay {
+  background: rgba(0, 0, 0, 0.5);
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+}
+.learn-more-link {
+  color: #fff;
+  text-decoration: none;
+  font-weight: bold;
+  padding: 8px 16px;
+  border: 2px solid #fff;
+  border-radius: 4px;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+.learn-more-link:hover {
+  background-color: #fff;
+  color: #000;
+}
+.story-img {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  margin: 0 auto;
+}
+.footer-section {
+  background: #212529;
+}
+
+.footer-section a:hover {
+  text-decoration: underline;
+}
+.step-circle {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  margin-bottom: 1rem;
+}
+
+.line {
+  max-width: 200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
