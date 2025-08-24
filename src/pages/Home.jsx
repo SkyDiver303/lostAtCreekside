@@ -115,19 +115,19 @@ const Home = () => {
                 name: "Sergio Perez",
                 role: "Administrator ",
                 quote: "TEMP",
-                img: "../images/temp.jpg",
+                img: "../images/perezbla.jpg",
               },
               {
                 name: "Colten Herta",
                 role: "Student",
                 quote: "TEMP",
-                img: "../images/temp.jpg",
+                img: "../images/coltenbla.jpg",
               },
               {
-                name: "Oliver",
+                name: "Oliver Neiman",
                 role: "Student",
                 quote: "TEMP",
-                img: "../images/temp.jpg",
+                img: "../images/oliverbla.jpg",
               },
             ].map((story, index) => (
               <Col md={4} key={index} className="mb-4">

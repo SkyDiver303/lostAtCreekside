@@ -1,8 +1,29 @@
 import { motion } from "framer-motion";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { getAuth, onAuthStateChanged } from "../firebase.js";
 
 function Navbar() {
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [user, setUser] = useState(null); // Changed to store user object
+  const auth = getAuth();
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser); // Store the user object or null
+    });
+    return () => unsubscribe(); // Cleanup subscription
+  }, [auth]);
+
+  const handleLogout = async () => {
+    try {
+      await auth.signOut();
+    } catch (error) {
+      console.error("Error signing out:", error);
+    }
+  };
+
   return (
     <>
       <motion.header initial={{ y: -100 }} animate={{ y: 0 }}>
@@ -10,10 +31,7 @@ function Navbar() {
           <div className="container-fluid">
             <Link to="/" style={{ textDecoration: "none" }}>
               <div className="navbar-brand">
-                <img
-                  src="../images/temp.webp"
-                  alt="Lost At Creekside"
-                />
+                <img src="../images/temp.jpg" alt="Lost At Creekside" />
               </div>
             </Link>
             <button
@@ -28,7 +46,7 @@ function Navbar() {
             <div className="collapse navbar-collapse" id="navbarNav">
               <ul className="navbar-nav mx-auto">
                 <li className="nav-item">
-                  <Link to="/TEMP" style={{ textDecoration: "none" }}>
+                  <Link to="/database" style={{ textDecoration: "none" }}>
                     <motion.div
                       className="nav-link"
                       role="button"
@@ -37,101 +55,141 @@ function Navbar() {
                       whileHover={{ scale: 1.1 }}
                       whileTap={{ scale: 0.9 }}
                     >
-                      TEMP
-                    </motion.div>
-                  </Link>
-                </li>
-                <li className="nav-item">
-                  <Link to="/TEMP" style={{ textDecoration: "none" }}>
-                    <motion.div
-                      className="nav-link"
-                      role="button"
-                      initial={{ y: -100 }}
-                      animate={{ y: 0 }}
-                      whileHover={{ scale: 1.1 }}
-                      whileTap={{ scale: 0.9 }}
-                    >
-                      TEMP
-                    </motion.div>
-                  </Link>
-                </li>
-                <li className="nav-item">
-                  <Link to="/TEMP" style={{ textDecoration: "none" }}>
-                    <motion.div
-                      className="nav-link"
-                      role="button"
-                      initial={{ y: -100 }}
-                      animate={{ y: 0 }}
-                      whileHover={{ scale: 1.1 }}
-                      whileTap={{ scale: 0.9 }}
-                    >
-                      TEMP
-                    </motion.div>
-                  </Link>
-                </li>
-                <li className="nav-item">
-                  <Link
-                    to="/TEMP"
-                    style={{ textDecoration: "none" }}
-                  >
-                    <motion.div
-                      className="nav-link"
-                      role="button"
-                      initial={{ y: -100 }}
-                      animate={{ y: 0 }}
-                      whileHover={{ scale: 1.1 }}
-                      whileTap={{ scale: 0.9 }}
-                    >
-                      TEMP
-                    </motion.div>
-                  </Link>
-                </li>
-                <li className="nav-item">
-                  <Link to="/TEMP" style={{ textDecoration: "none" }}>
-                    <motion.div
-                      className="nav-link"
-                      role="button"
-                      initial={{ y: -100 }}
-                      animate={{ y: 0 }}
-                      whileHover={{ scale: 1.1 }}
-                      whileTap={{ scale: 0.9 }}
-                    >
-                      TEMP
+                      Database
                     </motion.div>
                   </Link>
                 </li>
 
-                
+                <li className="nav-item dropdown">
+                  <motion.div
+                    className="nav-link dropdown-toggle"
+                    role="button"
+                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                    aria-expanded={isDropdownOpen}
+                    initial={{ y: -100 }}
+                    animate={{ y: 0 }}
+                    whileHover={{ scale: 1.1 }}
+                    whileTap={{ scale: 0.9 }}
+                  >
+                    Submission Form
+                  </motion.div>
+                  <ul
+                    className={`dropdown-menu ${isDropdownOpen ? "show" : ""}`}
+                  >
+                    <li>
+                      <Link
+                        className="dropdown-item"
+                        to="/lost-item-submission"
+                        onClick={() => setIsDropdownOpen(false)}
+                      >
+                        Submit Lost Item
+                      </Link>
+                    </li>
+                    <li>
+                      <Link
+                        className="dropdown-item"
+                        to="/found-item-submission"
+                        onClick={() => setIsDropdownOpen(false)}
+                      >
+                        Submit Found Item
+                      </Link>
+                    </li>
+                  </ul>
+                </li>
+                <li className="nav-item">
+                  <Link to="/users-items" style={{ textDecoration: "none" }}>
+                    <motion.div
+                      className="nav-link"
+                      role="button"
+                      initial={{ y: -100 }}
+                      animate={{ y: 0 }}
+                      whileHover={{ scale: 1.1 }}
+                      whileTap={{ scale: 0.9 }}
+                    >
+                      Your Items
+                    </motion.div>
+                  </Link>
+                </li>
+                <li className="nav-item">
+                  <Link to="/help" style={{ textDecoration: "none" }}>
+                    <motion.div
+                      className="nav-link"
+                      role="button"
+                      initial={{ y: -100 }}
+                      animate={{ y: 0 }}
+                      whileHover={{ scale: 1.1 }}
+                      whileTap={{ scale: 0.9 }}
+                    >
+                      Help
+                    </motion.div>
+                  </Link>
+                </li>
               </ul>
+
               <ul className="navbar-nav ms-auto">
-                <li className="nav-item" >
-                  <Link to="/sign-in" style={{ textDecoration: "none"}}>
-                    <motion.div
-                      className="nav-link"
-                      role="button"
-                      initial={{ y: -100 }}
-                      animate={{ y: 0 }}
-                      whileHover={{ scale: 1.1 }}
-                      whileTap={{ scale: 0.9 }}
-                    >
-                      Sign In
-                    </motion.div>
-                  </Link>
-                </li>
-                <li className="nav-item ms-2">
-                  <Link to="/sign-up" style={{ textDecoration: "none" }}>
-                    <motion.div
-                      className="nav-link"
-                      role="button"
-                      initial={{ y: -100 }}
-                      animate={{ y: 0 }}
-                      whileHover={{ scale: 1.1 }}
-                      whileTap={{ scale: 0.9 }}
-                    >
-                      Sign Up
-                    </motion.div>
-                  </Link>
-                </li>
+                {user ? (
+                  <>
+                  <li className="nav-item">
+                      <Link to="/notification" style={{ textDecoration: "none" }}>
+                        <motion.div
+                          className="nav-link"
+                          role="button"
+                          initial={{ y: -100 }}
+                          animate={{ y: 0 }}
+                          whileHover={{ scale: 1.1 }}
+                          whileTap={{ scale: 0.9 }}
+                        >
+                          Notification
+                        </motion.div>
+                      </Link>
+                    </li>
+                    <li className="nav-item">
+                      <Link to="/account" style={{ textDecoration: "none" }}>
+                        <motion.div
+                          className="nav-link"
+                          role="button"
+                          initial={{ y: -100 }}
+                          animate={{ y: 0 }}
+                          whileHover={{ scale: 1.1 }}
+                          whileTap={{ scale: 0.9 }}
+                        >
+                          Account
+                        </motion.div>
+                      </Link>
+                    </li>
+                  </>
+                ) : (
+                  <>
+                    <li className="nav-item">
+                      <Link to="/sign-in" style={{ textDecoration: "none" }}>
+                        <motion.div
+                          className="nav-link"
+                          role="button"
+                          initial={{ y: -100 }}
+                          animate={{ y: 0 }}
+                          whileHover={{ scale: 1.1 }}
+                          whileTap={{ scale: 0.9 }}
+                        >
+                          Sign In
+                        </motion.div>
+                      </Link>
+                    </li>
+                    <li className="nav-item ms-2">
+                      <Link to="/sign-up" style={{ textDecoration: "none" }}>
+                        <motion.div
+                          className="nav-link"
+                          role="button"
+                          initial={{ y: -100 }}
+                          animate={{ y: 0 }}
+                          whileHover={{ scale: 1.1 }}
+                          whileTap={{ scale: 0.9 }}
+                        >
+                          Sign Up
+                        </motion.div>
+                      </Link>
+                    </li>
+                  </>
+                )}
               </ul>
             </div>
           </div>
@@ -159,46 +217,24 @@ function Navbar() {
                     role="button"
                     data-bs-dismiss="offcanvas"
                   >
-                    HOMEPAGE
+                    Homepage
                   </div>
                 </Link>
               </li>
               <li className="nav-item">
-                <Link to="/TEMP" style={{ textDecoration: "none" }}>
+                <Link to="/database" style={{ textDecoration: "none" }}>
                   <div
                     className="nav-link"
                     role="button"
                     data-bs-dismiss="offcanvas"
                   >
-                    TEMP
-                  </div>
-                </Link>
-              </li>
-              <li className="nav-item">
-                <Link to="/TEMP" style={{ textDecoration: "none" }}>
-                  <div
-                    className="nav-link"
-                    role="button"
-                    data-bs-dismiss="offcanvas"
-                  >
-                    TEMP
-                  </div>
-                </Link>
-              </li>
-              <li className="nav-item">
-                <Link to="/TEMP" style={{ textDecoration: "none" }}>
-                  <div
-                    className="nav-link"
-                    role="button"
-                    data-bs-dismiss="offcanvas"
-                  >
-                    TEMP
+                    Database
                   </div>
                 </Link>
               </li>
               <li className="nav-item">
                 <Link
-                  to="/TEMP"
+                  to="/lost-item-submission"
                   style={{ textDecoration: "none" }}
                 >
                   <div
@@ -206,54 +242,98 @@ function Navbar() {
                     role="button"
                     data-bs-dismiss="offcanvas"
                   >
-                   TEMP
+                    Submit Lost Item
                   </div>
                 </Link>
               </li>
               <li className="nav-item">
-                <Link to="/TEMP" style={{ textDecoration: "none" }}>
+                <Link
+                  to="/found-item-submission"
+                  style={{ textDecoration: "none" }}
+                >
                   <div
                     className="nav-link"
                     role="button"
                     data-bs-dismiss="offcanvas"
                   >
-                    TEMP
+                    Submit Found Item
                   </div>
                 </Link>
               </li>
               <li className="nav-item">
-                <Link to="/TEMP" style={{ textDecoration: "none" }}>
+                <Link to="/users-items" style={{ textDecoration: "none" }}>
                   <div
                     className="nav-link"
                     role="button"
                     data-bs-dismiss="offcanvas"
                   >
-                    TEMP
+                    Your Items
                   </div>
                 </Link>
               </li>
-
               <li className="nav-item">
-                <Link to="/sign-in" style={{ textDecoration: "none" }}>
+                <Link to="/help" style={{ textDecoration: "none" }}>
                   <div
                     className="nav-link"
                     role="button"
                     data-bs-dismiss="offcanvas"
                   >
-                    Sign In
-                  </div>
-                </Link>
-              </li>              <li className="nav-item">
-                <Link to="/sign-up" style={{ textDecoration: "none" }}>
-                  <div
-                    className="nav-link"
-                    role="button"
-                    data-bs-dismiss="offcanvas"
-                  >
-                    Sign Up
+                    Help
                   </div>
                 </Link>
               </li>
+              {user ? (
+                <>
+                  <li className="nav-item">
+                    <Link to="/account" style={{ textDecoration: "none" }}>
+                      <div
+                        className="nav-link"
+                        role="button"
+                        data-bs-dismiss="offcanvas"
+                      >
+                        Account
+                      </div>
+                    </Link>
+                  </li>
+                  <li className="nav-item">
+                    <Link to="/" style={{ textDecoration: "none" }}>
+                      <div
+                        className="nav-link"
+                        role="button"
+                        data-bs-dismiss="offcanvas"
+                        onClick={handleLogout}
+                      >
+                        Logout
+                      </div>
+                    </Link>
+                  </li>
+                </>
+              ) : (
+                <>
+                  <li className="nav-item">
+                    <Link to="/sign-in" style={{ textDecoration: "none" }}>
+                      <div
+                        className="nav-link"
+                        role="button"
+                        data-bs-dismiss="offcanvas"
+                      >
+                        Sign In
+                      </div>
+                    </Link>
+                  </li>
+                  <li className="nav-item">
+                    <Link to="/sign-up" style={{ textDecoration: "none" }}>
+                      <div
+                        className="nav-link"
+                        role="button"
+                        data-bs-dismiss="offcanvas"
+                      >
+                        Sign Up
+                      </div>
+                    </Link>
+                  </li>
+                </>
+              )}
             </ul>
           </div>
         </div>
