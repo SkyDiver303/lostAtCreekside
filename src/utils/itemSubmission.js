@@ -10,13 +10,14 @@ import {
   storage,*/
 } from "../firebase.js";
 
-export const lostItemSubmission = async (
+export const itemSubmission = async (
+  submissionType,
   itemName,
   itemDescription,
   itemType,
   itemLocation,
   itemDate,
-  //itemImage,
+  itemImage,
   itemColor,
   itemBrand,
   itemTime,
@@ -30,26 +31,29 @@ export const lostItemSubmission = async (
         message: "You must be signed in to report a lost item",
       };
     }
-
+    console.log(itemName, itemDescription, itemType, itemLocation, itemDate, itemColor, itemBrand, itemTime, additionalDetails  );
+    const itemsCollection = collection(db, `${submissionType}Items`);
     // Prepare lost item data
-    const lostItemData = {
+    const itemData = {
       userId: user.uid,
       itemName,
       itemDescription,
       itemType,
       itemLocation,
       itemDate,
+      itemImage: null,
       itemColor,
-      itemBrand,
+      itemBrand: itemBrand || null, // Optional field
       itemTime,
-      additionalDetails,
-      //itemImageUrl: null, 
+      additionalDetails: additionalDetails || null, // Ensure no undefined values
+      submissionStatus: "pending",
+      itemStatus: submissionType, // Dynamic based on submissionType
     };
 
     /* DO IMAGE UPLOAD LATER?
     if (itemImage) {
       // Create a storage reference with a unique path (e.g., using user ID and timestamp)
-      const storageRef = ref(storage, `lostItems/${user.uid}/${Date.now()}_${itemImage.name}`);
+      const storageRef = ref(storage, `${submissionType}Items/${user.uid}/${Date.now()}_${itemImage.name}`);
       
       // Upload the image to Firebase Storage
       await uploadBytes(storageRef, itemImage);
@@ -58,22 +62,21 @@ export const lostItemSubmission = async (
       const imageUrl = await getDownloadURL(storageRef);
       
       // Update the lostItemData with the image URL
-      lostItemData.itemImageUrl = imageUrl;
+      itemData.itemImageUrl = imageUrl;
     }
     */
     // Save to Firestore
-    const lostItemsCollection = collection(db, "lostItems");
-    await addDoc(lostItemsCollection, lostItemData);
+    await addDoc(itemsCollection, itemData);
 
     return {
       success: true,
-      message: "Lost item reported successfully",
+      message: `${submissionType} item reported successfully`,
     };
   } catch (error) {
-    console.error("Error reporting lost item:", error);
+    console.error(`Error reporting ${submissionType} item:`, error);
     return {
       success: false,
-      message: `Failed to report lost item: ${error.message}`,
+      message: `Failed to report ${submissionType} item: ${error.message}`,
     };
   }
 };

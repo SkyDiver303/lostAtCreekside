@@ -3,7 +3,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { Button, Modal, Form, Container, Row, Col } from "react-bootstrap";
-import { lostItemSubmission } from "../utils/lostItemSubmission.js";
+import { itemSubmission } from "../utils/itemSubmission.js";
 
 function LostItemSubmission() {
   const [itemName, setItemName] = useState("");
@@ -33,22 +33,11 @@ function LostItemSubmission() {
     ) {
       setModalMessage("Please fill in all required fields.");
       setShowModal(true);
-      console.log(
-        itemName,
-        itemDescription,
-        itemType,
-        itemLocation,
-        itemDate,
-        itemImage,
-        itemColor,
-        itemBrand,
-        itemTime,
-        additionalDetails
-      );
       return;
     }
 
-    const result = await lostItemSubmission(
+    const result = await itemSubmission(
+      "lost",
       itemName,
       itemDescription,
       itemType,
@@ -64,19 +53,9 @@ function LostItemSubmission() {
     setShowModal(true);
 
     if (result.success) {
-      setItemName("");
-      setItemDescription("");
-      setItemType("");
-      setItemLocation("");
-      setItemDate("");
-      setItemImage(null);
-      setItemColor("");
-      setItemBrand("");
-      setItemTime("");
-      setAdditionalDetails("");
       setTimeout(() => {
         navigate("/account");
-      }, 1500);
+     }, 1500);
     }
   };
 
