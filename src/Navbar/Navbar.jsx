@@ -1,24 +1,26 @@
 import { motion } from "framer-motion";
 import "bootstrap/dist/css/bootstrap.min.css";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { getAuth, onAuthStateChanged } from "../firebase.js";
 
 function Navbar() {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [user, setUser] = useState(null); // Changed to store user object
+  const [user, setUser] = useState(null);
+  const navigate = useNavigate();
   const auth = getAuth();
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser); // Store the user object or null
+      setUser(currentUser);
     });
-    return () => unsubscribe(); // Cleanup subscription
+    return () => unsubscribe();
   }, [auth]);
 
   const handleLogout = async () => {
     try {
       await auth.signOut();
+      navigate("/sign-in");
     } catch (error) {
       console.error("Error signing out:", error);
     }
@@ -129,8 +131,11 @@ function Navbar() {
               <ul className="navbar-nav ms-auto">
                 {user ? (
                   <>
-                  <li className="nav-item">
-                      <Link to="/notification" style={{ textDecoration: "none" }}>
+                    <li className="nav-item">
+                      <Link
+                        to="/notification"
+                        style={{ textDecoration: "none" }}
+                      >
                         <motion.div
                           className="nav-link"
                           role="button"

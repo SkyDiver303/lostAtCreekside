@@ -18,13 +18,14 @@ function Footnote() {
                 <h5 className="mb-3">EXPLORE:</h5>
                 <ul className="list-unstyled">
                   {[
-                    { title: "TEMP", link: "/" },
-                    { title: "TEMP", link: "" },
-                    { title: "TEMP", link: "" },
-                    { title: "ATEMP", link: "" },
-                    { title: "TEMP", link: "/" },
-                    { title: "TEMP", link: "/"},
-                    { title: "TEMP", link: "/" },
+                    { title: "Database", link: "/database" },
+                    { title: "Submit Lost Item", link: "/lost-item-submission" },
+                    { title: "Submit Found Item", link: "/found-item-submission" },
+                    { title: "Your Items", link: "/users-item" },
+                    { title: "Help", link: "/help" },
+                    { title: "Judge", link: "/judge"},
+                    { title: "Account", link: "/account" },
+                    { title: "Notification", link: "/notification" },
                   ].map((job, index) => (
                     <li key={index} className="mb-2">
                       <a
