@@ -18,7 +18,7 @@ const handleSignIn = async (e) => {
 
     setMessage(result.message);
     setTimeout(() => setMessage(""), 3000);
-    navigate("/test");
+    navigate("/account");
   };
   
 
