@@ -13,6 +13,7 @@ import {
   setDoc,
   query,
   where,
+  onSnapshot,
 } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
 
 import {
@@ -73,4 +74,5 @@ export {
   ref,
   uploadBytes,
   getDownloadURL,
+  onSnapshot,
 };
