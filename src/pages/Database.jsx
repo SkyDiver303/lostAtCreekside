@@ -10,7 +10,11 @@ const ItemsList = () => {
   const [searchName, setSearchName] = useState("");
   const [searchDescription, setSearchDescription] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const entriesPerPage = 2;
+  const [colorFilter, setColorFilter] = useState("All Colors");
+  const [typeFilter, setTypeFilter] = useState("All Item Types");
+  const [locationFilter, setLocationFilter] = useState("All Locations");
+  const [statusFilter, setStatusFilter] = useState("All Statuses");
+  const entriesPerPage = 3;
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -26,7 +30,16 @@ const ItemsList = () => {
     const matchesDescription = item.itemDescription
       .toLowerCase()
       .includes(searchDescription.toLowerCase());
-    return matchesName && matchesDescription;
+    const matchesColor =
+      colorFilter === "All Colors" || item.itemColor === colorFilter;
+    const matchesType =
+      typeFilter === "All Item Types" || item.itemType === typeFilter;
+    const matchesLocation =
+      locationFilter === "All Locations" || item.itemLocation === locationFilter;
+    const matchesStatus =
+      statusFilter === "All Statuses" || item.itemStatus === statusFilter;
+    console.log(statusFilter);
+    return matchesName && matchesDescription && matchesColor && matchesType && matchesLocation && matchesStatus;
   });
 
   // Pagination logic
@@ -54,6 +67,22 @@ const ItemsList = () => {
     pageNumbers.push(i);
   }
 
+  const colors = [
+    "All Colors",
+    "red",
+    "blue",
+  ];
+  const types = [
+    "All Item Types",
+    "electronics",
+    "clothing",
+  ];
+  const locations = [
+    "All Locations",
+    "outside",
+    "inside",
+  ]
+
   return (
     <div className="container mt-4">
       <h2>Search Item Registrations</h2>
@@ -77,19 +106,64 @@ const ItemsList = () => {
           />
         </Col>
       </Row>
+      <Row className="mb-1">
+        <Col className="mb-4">
+                    <select
+              className="form-select"
+              value={colorFilter}
+              onChange={(e) => setColorFilter(e.target.value)}
+              aria-label="Filter by category"
+            >
+              {colors.map((colors) => (
+                <option key={colors} value={colors}>
+                  {colors}
+                </option>
+              ))}
+            </select>
+        </Col>       
+        <Col className="mb-4">
+                    <select
+              className="form-select"
+              value={locationFilter}
+              onChange={(e) => setLocationFilter(e.target.value)}
+              aria-label="Filter by category"
+            >
+              {locations.map((locations) => (
+                <option key={locations} value={locations}>
+                  {locations}
+                </option>
+              ))}
+            </select>
+        </Col>
+
+        <Col className="mb-4">
+                            <select
+              className="form-select"
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value)}
+              aria-label="Filter by category"
+            >
+              {types.map((types) => (
+                <option key={types} value={types}>
+                  {types}
+                </option>
+              ))}
+            </select>
+        </Col>
+      </Row>
       <Row className="mb-3">
         <Col md={6}>
           <div className="btn-group mb-6" role="group">
-            <button type="button" className="btn btn-outline-secondary">
+            <button value={"lost"} onClick={(e) => setStatusFilter(e.target.value)} type="button" className="btn btn-outline-secondary">
               Lost Items
             </button>
-            <button type="button" className="btn btn-outline-secondary">
+            <button value={"found"} onClick={(e) => setStatusFilter(e.target.value)} type="button" className="btn btn-outline-secondary">
               Found Items
             </button>
-            <button type="button" className="btn btn-outline-secondary">
+            <button value={"recovered"} onClick={(e) => setStatusFilter(e.target.value)}type="button" className="btn btn-outline-secondary">
               Recovered Items
             </button>
-            <button type="button" className="btn btn-outline-secondary ms-2">
+            <button value={"All Statuses"} onClick={(e) => setStatusFilter(e.target.value)}type="button" className="btn btn-outline-secondary ms-2">
               All
             </button>
           </div>
