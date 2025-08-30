@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { Button, Modal, Form, Container, Row, Col } from "react-bootstrap";
 import { itemSubmission } from "../utils/itemSubmission.js";
+import { colors, types, locations } from "../utils/filters.js";
 
 function FoundItemSubmission() {
   const [itemName, setItemName] = useState("");
@@ -53,7 +54,6 @@ function FoundItemSubmission() {
     setShowModal(true);
 
     if (result.success) {
-
       setTimeout(() => {
         navigate("/account");
       }, 1500);
@@ -129,12 +129,11 @@ function FoundItemSubmission() {
                   onChange={(e) => setItemType(e.target.value)}
                   required
                 >
-                  <option value="">Select item type</option>
-                  <option value="electronics">Electronics</option>
-                  <option value="clothing">Clothing</option>
-                  <option value="accessories">Accessories</option>
-                  <option value="documents">Documents</option>
-                  <option value="other">Other</option>
+                  {types.map((types) => (
+                    <option key={types} value={types}>
+                      {types}
+                    </option>
+                  ))}
                 </Form.Select>
               </Form.Group>
             </Col>
@@ -165,9 +164,11 @@ function FoundItemSubmission() {
                   onChange={(e) => setItemLocation(e.target.value)}
                   required
                 >
-                  <option value="">Select item type</option>
-                  <option value="outside">outside</option>
-                  <option value="inside">inside</option>
+                  {locations.map((locations) => (
+                    <option key={locations} value={locations}>
+                      {locations}
+                    </option>
+                  ))}
                 </Form.Select>
               </Form.Group>
             </Col>
@@ -211,9 +212,11 @@ function FoundItemSubmission() {
                   onChange={(e) => setItemColor(e.target.value)}
                   required
                 >
-                  <option value="">Select item type</option>
-                  <option value="blue">Blue</option>
-                  <option value="red">Red</option>
+                  {colors.map((colors) => (
+                    <option key={colors} value={colors}>
+                      {colors}
+                    </option>
+                  ))}
                 </Form.Select>
               </Form.Group>
             </Col>

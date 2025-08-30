@@ -4,15 +4,16 @@ import { motion } from "framer-motion";
 import { listenToItems } from "../utils/database";
 import { useNavigate } from "react-router-dom";
 import { Row, Col } from "react-bootstrap";
+import { colors, types, locations } from "../utils/filters.js";
 
 const ItemsList = () => {
   const [items, setItems] = useState([]);
   const [searchName, setSearchName] = useState("");
   const [searchDescription, setSearchDescription] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const [colorFilter, setColorFilter] = useState("All Colors");
-  const [typeFilter, setTypeFilter] = useState("All Item Types");
-  const [locationFilter, setLocationFilter] = useState("All Locations");
+  const [colorFilter, setColorFilter] = useState("Colors");
+  const [typeFilter, setTypeFilter] = useState("Item Types");
+  const [locationFilter, setLocationFilter] = useState("Locations");
   const [statusFilter, setStatusFilter] = useState("All Statuses");
   const entriesPerPage = 3;
   const navigate = useNavigate();
@@ -22,7 +23,7 @@ const ItemsList = () => {
     return () => unsubscribe();
   }, []);
 
-  // Filter items based on search inputs
+  // Filter items
   const filteredItems = items.filter((item) => {
     const matchesName = item.itemName
       .toLowerCase()
@@ -31,14 +32,13 @@ const ItemsList = () => {
       .toLowerCase()
       .includes(searchDescription.toLowerCase());
     const matchesColor =
-      colorFilter === "All Colors" || item.itemColor === colorFilter;
+      colorFilter === "Colors" || item.itemColor === colorFilter;
     const matchesType =
-      typeFilter === "All Item Types" || item.itemType === typeFilter;
+      typeFilter === "Item Types" || item.itemType === typeFilter;
     const matchesLocation =
-      locationFilter === "All Locations" || item.itemLocation === locationFilter;
+      locationFilter === "Locations" || item.itemLocation === locationFilter;
     const matchesStatus =
       statusFilter === "All Statuses" || item.itemStatus === statusFilter;
-    console.log(statusFilter);
     return matchesName && matchesDescription && matchesColor && matchesType && matchesLocation && matchesStatus;
   });
 
@@ -66,25 +66,6 @@ const ItemsList = () => {
   for (let i = 1; i <= totalPages; i++) {
     pageNumbers.push(i);
   }
-
-  const colors = [
-    "All Colors",
-    "red",
-    "blue",
-  ];
-  const types = [
-    "All Item Types",
-    "electronics",
-    "clothing",
-    "accessories",
-    "documents",
-    "other",
-  ];
-  const locations = [
-    "All Locations",
-    "outside",
-    "inside",
-  ]
 
   return (
     <div className="container mt-4">
