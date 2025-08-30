@@ -33,7 +33,7 @@ function Navbar() {
           <div className="container-fluid">
             <Link to="/" style={{ textDecoration: "none" }}>
               <div className="navbar-brand">
-                <img src="../images/temp.jpg" alt="Lost At Creekside" />
+                <img src="../images/lostlogo.png" alt="Lost At Creekside" />
               </div>
             </Link>
             <button
