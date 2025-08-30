@@ -76,6 +76,9 @@ const ItemsList = () => {
     "All Item Types",
     "electronics",
     "clothing",
+    "accessories",
+    "documents",
+    "other",
   ];
   const locations = [
     "All Locations",
