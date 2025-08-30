@@ -31,8 +31,7 @@ export const itemSubmission = async (
         message: "You must be signed in to report a lost item",
       };
     }
-    console.log(itemName, itemDescription, itemType, itemLocation, itemDate, itemColor, itemBrand, itemTime, additionalDetails  );
-    const itemsCollection = collection(db, `${submissionType}Items`);
+    const itemsCollection = collection(db, `items`);
     // Prepare lost item data
     const itemData = {
       userId: user.uid,

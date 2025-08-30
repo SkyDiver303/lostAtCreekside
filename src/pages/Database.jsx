@@ -1,129 +1,186 @@
-// src/components/BikesList.jsx
-import React, { useState, useEffect } from 'react';
-import 'bootstrap/dist/css/bootstrap.min.css';
-import { motion } from 'framer-motion';
-import { listenToBikes } from '../utils/database'; // Adjust path if needed
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect } from "react";
+import "bootstrap/dist/css/bootstrap.min.css";
+import { motion } from "framer-motion";
+import { listenToItems } from "../utils/database";
+import { useNavigate } from "react-router-dom";
+import { Row, Col } from "react-bootstrap";
 
-const BikesList = () => {
-  const [bikes, setBikes] = useState([]);
-  const [searchDescription, setSearchDescription] = useState('');
-  const [searchSerial, setSearchSerial] = useState('');
+const ItemsList = () => {
+  const [items, setItems] = useState([]);
+  const [searchName, setSearchName] = useState("");
+  const [searchDescription, setSearchDescription] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const entriesPerPage = 2;
   const navigate = useNavigate();
 
   useEffect(() => {
-    const unsubscribe = listenToBikes(setBikes);
+    const unsubscribe = listenToItems(setItems);
     return () => unsubscribe();
   }, []);
 
-  const filteredBikes = bikes.filter(bike => {
-    const matchesDescription = bike.itemName.toLowerCase().includes(searchDescription.toLowerCase());
-    const matchesSerial = bike.itemName.toLowerCase().includes(searchSerial.toLowerCase());
-    return matchesDescription && matchesSerial;
+  // Filter items based on search inputs
+  const filteredItems = items.filter((item) => {
+    const matchesName = item.itemName
+      .toLowerCase()
+      .includes(searchName.toLowerCase());
+    const matchesDescription = item.itemDescription
+      .toLowerCase()
+      .includes(searchDescription.toLowerCase());
+    return matchesName && matchesDescription;
   });
 
   // Pagination logic
   const indexOfLastEntry = currentPage * entriesPerPage;
   const indexOfFirstEntry = indexOfLastEntry - entriesPerPage;
-  const currentEntries = filteredBikes.slice(indexOfFirstEntry, indexOfLastEntry);
-  const totalPages = Math.ceil(filteredBikes.length / entriesPerPage);
+  const currentEntries = filteredItems.slice(
+    indexOfFirstEntry,
+    indexOfLastEntry
+  );
+  const totalPages = Math.ceil(filteredItems.length / entriesPerPage);
 
-  const handleNextPage = () => {
-    if (currentPage < totalPages) setCurrentPage(currentPage + 1);
+  const handlePageChange = (pageNumber) => {
+    if (pageNumber >= 1 && pageNumber <= totalPages) {
+      setCurrentPage(pageNumber);
+    }
   };
 
-  const handlePrevPage = () => {
-    if (currentPage > 1) setCurrentPage(currentPage - 1);
+  const handleItemClick = (itemId) => {
+    navigate(`/item/${itemId}`);
   };
 
-  const handleBikeClick = (bikeId) => {
-    navigate(`/bike/${bikeId}`);
-  };
+  // Generate array of page numbers for pagination
+  const pageNumbers = [];
+  for (let i = 1; i <= totalPages; i++) {
+    pageNumbers.push(i);
+  }
 
   return (
     <div className="container mt-4">
-      <h2>Search all registrations</h2>
-      <div className="row mb-3">
-        <div className="col-md-6">
+      <h2>Search Item Registrations</h2>
+      <Row className="mb-3">
+        <Col md={6}>
           <input
             type="text"
             className="form-control"
-            placeholder="Search descriptions"
+            placeholder="Search Item Names"
+            value={searchName}
+            onChange={(e) => setSearchName(e.target.value)}
+          />
+        </Col>
+        <Col md={6}>
+          <input
+            type="text"
+            className="form-control"
+            placeholder="Search Item Descriptions"
             value={searchDescription}
             onChange={(e) => setSearchDescription(e.target.value)}
           />
-        </div>
-        <div className="col-md-6">
-          <input
-            type="text"
-            className="form-control"
-            placeholder="Search for serial number"
-            value={searchSerial}
-            onChange={(e) => setSearchSerial(e.target.value)}
-          />
-        </div>
-      </div>
-      <div className="btn-group mb-4" role="group">
-        <button type="button" className="btn btn-outline-secondary">Stolen in search area (547)</button>
-        <button type="button" className="btn btn-outline-secondary">Stolen anywhere (10k+)</button>
-        <button type="button" className="btn btn-outline-secondary">Not marked stolen (10k+)</button>
-        <button type="button" className="btn btn-primary">All</button>
-        <button type="button" className="btn btn-outline-secondary ms-2">For sale (269)</button>
-      </div>
+        </Col>
+      </Row>
+      <Row className="mb-3">
+        <Col md={6}>
+          <div className="btn-group mb-6" role="group">
+            <button type="button" className="btn btn-outline-secondary">
+              Lost Items
+            </button>
+            <button type="button" className="btn btn-outline-secondary">
+              Found Items
+            </button>
+            <button type="button" className="btn btn-outline-secondary">
+              Recovered Items
+            </button>
+            <button type="button" className="btn btn-outline-secondary ms-2">
+              All
+            </button>
+          </div>
+        </Col>
+      </Row>
       <div className="list-group">
-        {currentEntries.map((bike, index) => (
+        {currentEntries.map((item, index) => (
           <motion.div
-            key={bike.id}
+            key={item.id}
             className="list-group-item d-flex align-items-start mb-3 bg-light"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.1 }}
-            onClick={() => handleBikeClick(bike.id)}
-            style={{ cursor: 'pointer' }} // Indicate clickable area
+            onClick={() => handleItemClick(item.id)}
+            style={{ cursor: "pointer" }}
           >
             <img
-              src={bike.itemImage || '../images/temp.jpg'}
-              alt="Bike"
+              src={item.itemImage || "../images/noItem.png"}
+              alt="Item Image"
               className="me-3"
-              style={{ width: '100px', height: '100px', objectFit: 'cover' }}
+              style={{ width: "100px", height: "100px", objectFit: "cover" }}
             />
             <div className="flex-grow-1">
-              <h5>{bike.itemName}</h5>
-              <p>Serial: {bike.itemName}</p>
-              <p>Primary colors: {bike.itemColor}</p>
+              <h5>{item.itemName}</h5>
+              <p>Item Type: {item.itemType}</p>
+              <p>Item Color: {item.itemColor}</p>
             </div>
             <div className="text-end">
-              <h5 className={bike.itemStatus === 'STOLEN' ? 'text-danger' : 'text-success'}>
-                {bike.itemStatus}: {bike.itemTime}
+              <h5
+                className={
+                  item.itemStatus === "recovered"
+                    ? "text-success"
+                    : "text-danger"
+                }
+              >
+                {item.itemStatus}: {item.itemTime} {item.itemDate}
               </h5>
-              <p>Location: {bike.itemLocation}</p>
+              <p>Location: {item.itemLocation}</p>
             </div>
           </motion.div>
         ))}
       </div>
-      <div className="d-flex justify-content-center mt-3">
-        <button
-          type="button"
-          className="btn btn-secondary me-2"
-          onClick={handlePrevPage}
-          disabled={currentPage === 1}
-        >
-          Previous
-        </button>
-        <span>Page {currentPage} of {totalPages}</span>
-        <button
-          type="button"
-          className="btn btn-secondary ms-2"
-          onClick={handleNextPage}
-          disabled={currentPage === totalPages}
-        >
-          Next
-        </button>
-      </div>
+      <nav aria-label="Page navigation">
+        <ul className="pagination justify-content-center mt-3">
+          <li className={`page-item ${currentPage === 1 ? "disabled" : ""}`}>
+            <a
+              className="page-link"
+              onClick={(e) => {
+                e.preventDefault();
+                handlePageChange(currentPage - 1);
+              }}
+            >
+              Previous
+            </a>
+          </li>
+          {pageNumbers.map((number) => (
+            <li
+              key={number}
+              className={`page-item ${currentPage === number ? "active" : ""}`}
+            >
+              <a
+                className="page-link"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handlePageChange(number);
+                }}
+              >
+                {number}
+              </a>
+            </li>
+          ))}
+          <li
+            className={`page-item ${
+              currentPage === totalPages ? "disabled" : ""
+            }`}
+          >
+            <a
+              className="page-link"
+              onClick={(e) => {
+                e.preventDefault();
+                handlePageChange(currentPage + 1);
+              }}
+            >
+              Next
+            </a>
+          </li>
+        </ul>
+      </nav>
+      <br />
     </div>
   );
 };
 
-export default BikesList;
+export default ItemsList;

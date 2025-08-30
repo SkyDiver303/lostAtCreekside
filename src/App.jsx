@@ -29,7 +29,7 @@ function App() {
           <Route path="/sign-up" element={<SignUp />} />
           <Route path="/account" element={<Account />} />
           <Route path="/database" element={<Database />} />
-          <Route path="/bike/:id" element={<ItemDetail />} />
+          <Route path="/item/:id" element={<ItemDetail />} />
           <Route path="/found-item-submission" element={<FoundItemSubmission />} />
           <Route path="/help" element={<Help />} />
           <Route path="/judge" element={<Judge />} />
