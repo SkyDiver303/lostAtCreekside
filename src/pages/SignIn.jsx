@@ -5,14 +5,13 @@ import { useNavigate, Link } from "react-router-dom";
 import { useState } from "react";
 import { signIn } from "../utils/signIn.js";
 
-
 function SignUp() {
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const navigate = useNavigate();
 
-const handleSignIn = async (e) => {
+  const handleSignIn = async (e) => {
     e.preventDefault();
     const result = await signIn(email, password);
 
@@ -20,7 +19,6 @@ const handleSignIn = async (e) => {
     setTimeout(() => setMessage(""), 3000);
     navigate("/account");
   };
-  
 
   return (
     <Container className="mt-5">
@@ -33,17 +31,19 @@ const handleSignIn = async (e) => {
           >
             <h2 className="text-center mb-4">Sign In</h2>
             {message && (
-              <Alert variant={message.includes("Error") ? "danger" : "success"} className="text-center">
+              <Alert
+                variant={message.includes("Error") ? "danger" : "success"}
+                className="text-center"
+              >
                 {message}
               </Alert>
             )}
             <Form onSubmit={handleSignIn}>
-
               <Form.Group className="mb-3" controlId="formEmail">
-                <Form.Label>Email address</Form.Label>
+                <Form.Label>Email Address</Form.Label>
                 <Form.Control
                   type="email"
-                  placeholder="Enter your email"
+                  placeholder="Enter Your Email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -54,7 +54,7 @@ const handleSignIn = async (e) => {
                 <Form.Label>Password</Form.Label>
                 <Form.Control
                   type="password"
-                  placeholder="Enter your password"
+                  placeholder="Enter Your Password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -66,8 +66,11 @@ const handleSignIn = async (e) => {
               </Button>
             </Form>
             <p className="text-center mt-3">
-              Need to make an account? <Link to="/sign-up">Sign Up</Link>
+              Need To Make An Account? <Link to="/sign-up">Sign Up</Link>
             </p>
+            <br></br>
+            <br></br>
+            <br></br>
           </motion.div>
         </Col>
       </Row>

@@ -15,6 +15,8 @@ import SignIn from "./pages/SignIn.jsx";
 import SignUp from "./pages/SignUp.jsx";
 import Test from "./pages/Test.jsx";
 import ItemDetail from "./pages/itemDetail.jsx";
+import ProtectedRoute from "./pages/ProtectedRoute.jsx";
+import Unauthorized from "./pages/unauthorized.jsx";
 import "./styles/Navbar.css";
 import "./styles/home.css";
 
@@ -27,16 +29,19 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/sign-in" element={<SignIn />} />
           <Route path="/sign-up" element={<SignUp />} />
-          <Route path="/account" element={<Account />} />
-          <Route path="/database" element={<Database />} />
-          <Route path="/item/:id" element={<ItemDetail />} />
-          <Route path="/found-item-submission" element={<FoundItemSubmission />} />
+          <Route path="/unauthorized" element={<Unauthorized />} />
           <Route path="/help" element={<Help />} />
           <Route path="/judge" element={<Judge />} />
-          <Route path="/lost-item-submission" element={<LostItemSubmission />} />
-          <Route path="/notification" element={<Notification />} />
-          <Route path="/users-item" element={<UsersItem />} />
-          
+          <Route element={<ProtectedRoute />}>
+            {/* Protected routes go here */}
+            <Route path="/account" element={<Account />} />
+            <Route path="/database" element={<Database />} />
+            <Route path="/item/:id" element={<ItemDetail />} />
+            <Route path="/users-items" element={<UsersItem />} />
+            <Route path="/lost-item-submission" element={<LostItemSubmission />} />
+            <Route path="/notification" element={<Notification />} />
+            <Route path="/found-item-submission" element={<FoundItemSubmission />} /> 
+          </Route>
           <Route path="/test" element={<Test />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

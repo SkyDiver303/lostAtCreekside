@@ -33,7 +33,10 @@ function SignUp() {
           >
             <h2 className="text-center mb-4">Sign Up</h2>
             {message && (
-              <Alert variant={message.includes("Error") ? "danger" : "success"} className="text-center">
+              <Alert
+                variant={message.includes("Error") ? "danger" : "success"}
+                className="text-center"
+              >
                 {message}
               </Alert>
             )}
@@ -42,7 +45,7 @@ function SignUp() {
                 <Form.Label>Name</Form.Label>
                 <Form.Control
                   type="text"
-                  placeholder="Enter your name"
+                  placeholder="Enter Your Name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
@@ -50,10 +53,10 @@ function SignUp() {
               </Form.Group>
 
               <Form.Group className="mb-3" controlId="formEmail">
-                <Form.Label>Email address</Form.Label>
+                <Form.Label>Email Address</Form.Label>
                 <Form.Control
                   type="email"
-                  placeholder="Enter your email"
+                  placeholder="Enter Your Email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -64,7 +67,7 @@ function SignUp() {
                 <Form.Label>Password</Form.Label>
                 <Form.Control
                   type="password"
-                  placeholder="Enter your password"
+                  placeholder="Enter Your Password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -76,8 +79,11 @@ function SignUp() {
               </Button>
             </Form>
             <p className="text-center mt-3">
-              Already have an account? <Link to="/sign-in">Sign In</Link>
+              Already Have An Account? <Link to="/sign-in">Sign In</Link>
             </p>
+            <br></br>
+            <br></br>
+            <br></br>
           </motion.div>
         </Col>
       </Row>

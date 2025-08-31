@@ -5,6 +5,7 @@ import { listenToItems } from "../utils/database";
 import { useNavigate } from "react-router-dom";
 import { Row, Col } from "react-bootstrap";
 import { colors, types, locations } from "../utils/filters.js";
+import {format} from "date-fns";// work on date later
 
 const ItemsList = () => {
   const [items, setItems] = useState([]);
@@ -39,7 +40,14 @@ const ItemsList = () => {
       locationFilter === "Locations" || item.itemLocation === locationFilter;
     const matchesStatus =
       statusFilter === "All Statuses" || item.itemStatus === statusFilter;
-    return matchesName && matchesDescription && matchesColor && matchesType && matchesLocation && matchesStatus;
+    return (
+      matchesName &&
+      matchesDescription &&
+      matchesColor &&
+      matchesType &&
+      matchesLocation &&
+      matchesStatus
+    );
   });
 
   // Pagination logic
@@ -92,62 +100,82 @@ const ItemsList = () => {
       </Row>
       <Row className="mb-1">
         <Col className="mb-4">
-                    <select
-              className="form-select"
-              value={colorFilter}
-              onChange={(e) => setColorFilter(e.target.value)}
-              aria-label="Filter by category"
-            >
-              {colors.map((colors) => (
-                <option key={colors} value={colors}>
-                  {colors}
-                </option>
-              ))}
-            </select>
-        </Col>       
+          <select
+            className="form-select"
+            value={colorFilter}
+            onChange={(e) => setColorFilter(e.target.value)}
+            aria-label="Filter by category"
+          >
+            {colors.map((colors) => (
+              <option key={colors} value={colors}>
+                {colors}
+              </option>
+            ))}
+          </select>
+        </Col>
         <Col className="mb-4">
-                    <select
-              className="form-select"
-              value={locationFilter}
-              onChange={(e) => setLocationFilter(e.target.value)}
-              aria-label="Filter by category"
-            >
-              {locations.map((locations) => (
-                <option key={locations} value={locations}>
-                  {locations}
-                </option>
-              ))}
-            </select>
+          <select
+            className="form-select"
+            value={locationFilter}
+            onChange={(e) => setLocationFilter(e.target.value)}
+            aria-label="Filter by category"
+          >
+            {locations.map((locations) => (
+              <option key={locations} value={locations}>
+                {locations}
+              </option>
+            ))}
+          </select>
         </Col>
 
         <Col className="mb-4">
-                            <select
-              className="form-select"
-              value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value)}
-              aria-label="Filter by category"
-            >
-              {types.map((types) => (
-                <option key={types} value={types}>
-                  {types}
-                </option>
-              ))}
-            </select>
+          <select
+            className="form-select"
+            value={typeFilter}
+            onChange={(e) => setTypeFilter(e.target.value)}
+            aria-label="Filter by category"
+          >
+            {types.map((types) => (
+              <option key={types} value={types}>
+                {types}
+              </option>
+            ))}
+          </select>
         </Col>
       </Row>
       <Row className="mb-3">
         <Col md={6}>
           <div className="btn-group mb-6" role="group">
-            <button value={"lost"} onClick={(e) => setStatusFilter(e.target.value)} type="button" className="btn btn-outline-secondary">
+            <button
+              value={"lost"}
+              onClick={(e) => setStatusFilter(e.target.value)}
+              type="button"
+              className="btn btn-outline-secondary"
+            >
               Lost Items
             </button>
-            <button value={"found"} onClick={(e) => setStatusFilter(e.target.value)} type="button" className="btn btn-outline-secondary">
+            <button
+              value={"found"}
+              onClick={(e) => setStatusFilter(e.target.value)}
+              type="button"
+              className="btn btn-outline-secondary"
+            >
               Found Items
             </button>
-            <button value={"recovered"} onClick={(e) => setStatusFilter(e.target.value)}type="button" className="btn btn-outline-secondary">
+            <button
+              value={"recovered"}
+              onClick={(e) => setStatusFilter(e.target.value)}
+              type="button"
+              className="btn btn-outline-secondary"
+            >
               Recovered Items
             </button>
-            <button value={"All Statuses"} onClick={(e) => setStatusFilter(e.target.value)}type="button" className="btn btn-outline-secondary ms-2">
+            <button
+              value={"All Statuses"}
+              onClick={(e) => setStatusFilter(e.target.value)}
+              type="button"
+              className="btn btn-outline-secondary ms-2"
+            >
               All
             </button>
           </div>
