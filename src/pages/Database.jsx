@@ -195,7 +195,7 @@ const ItemsList = () => {
             <img
               src={item.itemImage || "../images/noItem.png"}
               alt="Item Image"
-              className="me-3"
+              className="me-3 img-with-border"
               style={{ width: "100px", height: "100px", objectFit: "cover" }}
             />
             <div className="flex-grow-1">
