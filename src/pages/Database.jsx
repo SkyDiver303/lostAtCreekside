@@ -69,11 +69,7 @@ const ItemsList = () => {
     navigate(`/item/${itemId}`);
   };
 
-  // Generate array of page numbers for pagination
-  const pageNumbers = [];
-  for (let i = 1; i <= totalPages; i++) {
-    pageNumbers.push(i);
-  }
+  const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
 
   return (
     <div className="container mt-4">
@@ -189,16 +185,24 @@ const ItemsList = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.1 }}
-            onClick={() => handleItemClick(item.id)}
-            style={{ cursor: "pointer" }}
           >
             <img
               src={item.itemImage || "../images/noItem.png"}
-              alt="Item Image"
+              alt="Item"
               className="me-3 img-with-border"
-              style={{ width: "100px", height: "100px", objectFit: "cover" }}
+              style={{
+                width: "100px",
+                height: "100px",
+                objectFit: "cover",
+                cursor: "pointer",
+              }}
+              onClick={() => handleItemClick(item.id)}
             />
-            <div className="flex-grow-1">
+            <div
+              className="flex-grow-1"
+              style={{ cursor: "pointer" }}
+              onClick={() => handleItemClick(item.id)}
+            >
               <h5>{item.itemName}</h5>
               <p>Item Type: {item.itemType}</p>
               <p>Item Color: {item.itemColor}</p>
@@ -218,6 +222,8 @@ const ItemsList = () => {
           </motion.div>
         ))}
       </div>
+      
+      {/* Pagination */}
       <nav aria-label="Page navigation">
         <ul className="pagination justify-content-center mt-3">
           <li className={`page-item ${currentPage === 1 ? "disabled" : ""}`}>

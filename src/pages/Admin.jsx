@@ -2,10 +2,10 @@ import { useState, useEffect } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { motion } from "framer-motion";
 import { listenToItems } from "../utils/database";
+import { updateSubmissionStatus } from "../utils/admin.js"; // <-- backend update function
 import { useNavigate } from "react-router-dom";
 import { Row, Col } from "react-bootstrap";
 import { colors, types, locations } from "../utils/filters.js";
-//import {format} from "date-fns";// work on date later
 
 function Admin() {
   const [items, setItems] = useState([]);
@@ -73,15 +73,29 @@ function Admin() {
     navigate(`/item/${itemId}`);
   };
 
+  // Handle submission status change
+  const handleSelectChange = async (itemId, newStatus) => {
+    try {
+      await updateSubmissionStatus(itemId, newStatus); // <-- call backend
+      // Optimistic UI update
+      setItems((prev) =>
+        prev.map((item) =>
+          item.id === itemId ? { ...item, submissionStatus: newStatus } : item
+        )
+      );
+    } catch (err) {
+      console.error("Failed to update submission status:", err);
+      alert("Failed to update submission status.");
+    }
+  };
+
   // Generate array of page numbers for pagination
-  const pageNumbers = [];
-  for (let i = 1; i <= totalPages; i++) {
-    pageNumbers.push(i);
-  }
+  const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
 
   return (
     <div className="container mt-4">
       <h2>Admin Approve Item Registrations Page</h2>
+      {/* Search Inputs */}
       <Row className="mb-3">
         <Col md={6}>
           <input
@@ -102,13 +116,15 @@ function Admin() {
           />
         </Col>
       </Row>
+
+      {/* Filters */}
       <Row className="mb-1">
         <Col className="mb-4">
           <select
             className="form-select"
             value={colorFilter}
             onChange={(e) => setColorFilter(e.target.value)}
-            aria-label="Filter by category"
+                       aria-label="Filter by category"
           >
             {colors.map((colors) => (
               <option key={colors} value={colors}>
@@ -122,7 +138,6 @@ function Admin() {
             className="form-select"
             value={locationFilter}
             onChange={(e) => setLocationFilter(e.target.value)}
-            aria-label="Filter by category"
           >
             {locations.map((locations) => (
               <option key={locations} value={locations}>
@@ -131,23 +146,20 @@ function Admin() {
             ))}
           </select>
         </Col>
-
         <Col className="mb-4">
           <select
             className="form-select"
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            aria-label="Filter by category"
           >
-            {types.map((types) => (
-              <option key={types} value={types}>
-                {types}
+            {types.map((type) => (
+              <option key={type} value={type}>
+                {type}
               </option>
             ))}
           </select>
         </Col>
-      </Row>
-      <Row className="mb-3">
+              <Row className="mb-3">
         <Col md={6}>
           <div className="btn-group mb-6" role="group">
             <button
@@ -225,6 +237,9 @@ function Admin() {
           </div>
         </Col>
       </Row>
+      </Row>
+
+      {/* Item List */}
       <div className="list-group">
         {currentEntries.map((item, index) => (
           <motion.div
@@ -233,23 +248,56 @@ function Admin() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.1 }}
-            onClick={() => handleItemClick(item.id)}
-            style={{ cursor: "pointer" }}
           >
             <img
               src={item.itemImage || "../images/noItem.png"}
-              alt="Item Image"
+              alt="Item"
               className="me-3 img-with-border"
-              style={{ width: "100px", height: "100px", objectFit: "cover" }}
+              style={{
+                width: "100px",
+                height: "100px",
+                objectFit: "cover",
+                cursor: "pointer",
+              }}
+              onClick={() => handleItemClick(item.id)}
             />
-            <div className="flex-grow-1">
+            <div
+              className="flex-grow-1"
+              style={{ cursor: "pointer" }}
+              onClick={() => handleItemClick(item.id)}
+            >
               <h5>{item.itemName}</h5>
               <p>Item Type: {item.itemType}</p>
               <p>Item Color: {item.itemColor}</p>
             </div>
+            <div className="text-end">
+              <h5
+                className={
+                  item.itemStatus === "recovered"
+                    ? "text-success"
+                    : "text-danger"
+                }
+              >
+                {item.itemStatus}: {item.itemTime} {item.itemDate}
+              </h5>
+              <p>Location: {item.itemLocation}</p>
+
+              <select
+                className="form-select"
+                style={{ width: "150px", float: "right" }}
+                value={item.submissionStatus || "pending"}
+                onChange={(e) => handleSelectChange(item.id, e.target.value)}
+              >
+                <option value="pending">Not Reviewed Yet</option>
+                <option value="approved">Approve</option>
+                <option value="disapproved">Disapprove</option>
+              </select>
+            </div>
           </motion.div>
         ))}
       </div>
+
+      {/* Pagination */}
       <nav aria-label="Page navigation">
         <ul className="pagination justify-content-center mt-3">
           <li className={`page-item ${currentPage === 1 ? "disabled" : ""}`}>
