@@ -7,6 +7,7 @@ const ItemDetail = () => {
   const { id } = useParams();
   const [item, setItem] = useState(null);
   const [itemStatus, setItemStatus] = useState("");
+  const [submissionStatus, setSubmissionStatus] = useState("");
   const [showMessageForm, setShowMessageForm] = useState(false);
 
   useEffect(() => {
@@ -20,6 +21,7 @@ const ItemDetail = () => {
   useEffect(() => {
     if (item) {
       setItemStatus(item.itemStatus);
+      setSubmissionStatus(item.submissionStatus);
     }
   }, [item]);
 
@@ -41,6 +43,15 @@ const ItemDetail = () => {
         <strong>Stolen:</strong> {item.itemLocation} <strong>on</strong>{" "}
         {item.itemDate} <strong>at</strong> {item.itemTime}
       </h5>
+      <div>
+        {item.submissionStatus === "pending" ? (
+          <span className="badge bg-warning text-dark me-2">
+            Pending Admin Review
+          </span>
+        ) : item.submissionStatus === "disapproved" ? (
+          <span className="badge bg-danger me-2">Admin Disapproved</span>
+        ) : null}
+      </div>
       <br></br>
 
       <div className="row text-muted">
@@ -65,16 +76,24 @@ const ItemDetail = () => {
             >
               <div className="card-body text-center">
                 {itemStatus === "lost" ? (
-                  <p>Know Something About This Item?</p>
+                  <>
+                    <p>Know Something About This Item?</p>
+                    <h1 className="card-title">Contact The Owner</h1>
+                  </>
                 ) : (
-                  <p>Did You Lose This Item?</p>
+                  <>
+                    <p>Did You Lose This Item?</p>
+                    <h1 className="card-title">Contact The Finder</h1>
+                  </>
                 )}
-                <h1 className="card-title">Contact The Owner</h1>
+
                 <button
                   className="btn btn-primary btn-lg w-100 mb-3"
                   onClick={() => setShowMessageForm((prev) => !prev)}
                 >
-                  {showMessageForm ? "Hide Message Form" : "Write Them A Message"}
+                  {showMessageForm
+                    ? "Hide Message Form"
+                    : "Write Them A Message"}
                 </button>
                 {showMessageForm && (
                   <div className="mt-3">
@@ -83,7 +102,9 @@ const ItemDetail = () => {
                       rows="4"
                       placeholder="Type your message here..."
                     ></textarea>
-                    <button className="btn btn-light w-100">Send Message</button>
+                    <button className="btn btn-light w-100">
+                      Send Message
+                    </button>
                   </div>
                 )}
                 <br></br>
@@ -136,7 +157,10 @@ const ItemDetail = () => {
       >
         Back to List
       </button>
-      <br></br><br></br><br></br><br></br>
+      <br></br>
+      <br></br>
+      <br></br>
+      <br></br>
     </div>
   );
 };

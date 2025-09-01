@@ -112,6 +112,7 @@ function FoundItemSubmission() {
                 </Form.Label>
                 <Form.Control
                   type="text"
+                  maxLength={50}
                   value={itemName}
                   onChange={(e) => setItemName(e.target.value)}
                   placeholder="Enter item name"
@@ -145,6 +146,7 @@ function FoundItemSubmission() {
             </Form.Label>
             <Form.Control
               as="textarea"
+              maxLength={500}
               rows={3}
               value={itemDescription}
               onChange={(e) => setItemDescription(e.target.value)}
@@ -231,6 +233,7 @@ function FoundItemSubmission() {
                   value={itemBrand}
                   onChange={(e) => setItemBrand(e.target.value)}
                   placeholder="Item brand"
+                  maxLength={50}
                 />
               </Form.Group>
             </Col>
@@ -254,6 +257,7 @@ function FoundItemSubmission() {
               value={additionalDetails}
               onChange={(e) => setAdditionalDetails(e.target.value)}
               placeholder="Any additional information"
+              maxLength={500}
             />
           </Form.Group>
 

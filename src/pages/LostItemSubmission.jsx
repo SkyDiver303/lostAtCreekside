@@ -113,6 +113,7 @@ function LostItemSubmission() {
                 <Form.Control
                   type="text"
                   value={itemName}
+                  maxLength={50}
                   onChange={(e) => setItemName(e.target.value)}
                   placeholder="Enter item name"
                   required
@@ -146,6 +147,7 @@ function LostItemSubmission() {
             <Form.Control
               as="textarea"
               rows={3}
+              maxLength={500}
               value={itemDescription}
               onChange={(e) => setItemDescription(e.target.value)}
               placeholder="Describe the item in detail"
@@ -231,6 +233,7 @@ function LostItemSubmission() {
                   value={itemBrand}
                   onChange={(e) => setItemBrand(e.target.value)}
                   placeholder="Item brand"
+                  maxLength={50}
                 />
               </Form.Group>
             </Col>
@@ -254,6 +257,7 @@ function LostItemSubmission() {
               value={additionalDetails}
               onChange={(e) => setAdditionalDetails(e.target.value)}
               placeholder="Any additional information"
+              maxLength={500}
             />
           </Form.Group>
 

@@ -5,7 +5,7 @@ import { listenToItems } from "../utils/database";
 import { useNavigate } from "react-router-dom";
 import { Row, Col } from "react-bootstrap";
 import { colors, types, locations } from "../utils/filters.js";
-import {format} from "date-fns";// work on date later
+//import {format} from "date-fns";// work on date later
 
 const ItemsList = () => {
   const [items, setItems] = useState([]);
