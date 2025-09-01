@@ -115,7 +115,7 @@ function FoundItemSubmission() {
                   maxLength={50}
                   value={itemName}
                   onChange={(e) => setItemName(e.target.value)}
-                  placeholder="Enter item name"
+                  placeholder="Enter Item Name"
                   required
                 />
               </Form.Group>
@@ -150,7 +150,7 @@ function FoundItemSubmission() {
               rows={3}
               value={itemDescription}
               onChange={(e) => setItemDescription(e.target.value)}
-              placeholder="Describe the item in detail"
+              placeholder="Describe The Item In Detail"
               required
             />
           </Form.Group>
@@ -193,7 +193,7 @@ function FoundItemSubmission() {
             <Col md={6}>
               <Form.Group className="mb-3" controlId="itemTime">
                 <Form.Label>
-                  Time Found (Approximate)
+                  Time Found (Approximate) {" "}
                   <span style={{ color: "red" }}>*</span>
                 </Form.Label>
                 <Form.Control
@@ -207,7 +207,7 @@ function FoundItemSubmission() {
             <Col md={6}>
               <Form.Group className="mb-3" controlId="itemColor">
                 <Form.Label>
-                  Color<span style={{ color: "red" }}>*</span>
+                  Primay Colors <span style={{ color: "red" }}>*</span>
                 </Form.Label>
                 <Form.Select
                   value={itemColor}
@@ -232,14 +232,14 @@ function FoundItemSubmission() {
                   type="text"
                   value={itemBrand}
                   onChange={(e) => setItemBrand(e.target.value)}
-                  placeholder="Item brand"
+                  placeholder="Item Brand"
                   maxLength={50}
                 />
               </Form.Group>
             </Col>
             <Col md={6}>
               <Form.Group className="mb-3" controlId="itemImage">
-                <Form.Label>Item Image</Form.Label>
+                <Form.Label>Item Image              (this does not work yet, update soon!!!)</Form.Label>
                 <Form.Control
                   type="file"
                   accept="image/jpeg,image/png,image/webp,item/jpg"
@@ -256,7 +256,7 @@ function FoundItemSubmission() {
               rows={3}
               value={additionalDetails}
               onChange={(e) => setAdditionalDetails(e.target.value)}
-              placeholder="Any additional information"
+              placeholder="Any Additional Information"
               maxLength={500}
             />
           </Form.Group>

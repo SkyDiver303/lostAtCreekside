@@ -31,7 +31,15 @@ const ItemsList = () => {
       .includes(searchName.toLowerCase());
     const matchesDescription = item.itemDescription
       .toLowerCase()
-      .includes(searchDescription.toLowerCase());
+      .includes(searchDescription.toLowerCase()) || item.additionalDetails
+      .toLowerCase()
+      .includes(searchDescription.toLowerCase()) || item.itemBrand
+      .toLowerCase()
+      .includes(searchDescription.toLowerCase()) || item.itemDate
+      .toLowerCase()
+      .includes(searchDescription.toLowerCase()) || item.itemDescription
+      .toLowerCase()
+      .includes(searchDescription.toLowerCase()) || item.itemTime;
     const matchesColor =
       colorFilter === "Colors" || item.itemColor === colorFilter;
     const matchesType =
@@ -40,13 +48,15 @@ const ItemsList = () => {
       locationFilter === "Locations" || item.itemLocation === locationFilter;
     const matchesStatus =
       statusFilter === "All Statuses" || item.itemStatus === statusFilter;
+    const submisstionStatus = item.submissionStatus === "approved";
     return (
       matchesName &&
       matchesDescription &&
       matchesColor &&
       matchesType &&
       matchesLocation &&
-      matchesStatus
+      matchesStatus &&
+      submisstionStatus
     );
   });
 
@@ -88,7 +98,7 @@ const ItemsList = () => {
           <input
             type="text"
             className="form-control"
-            placeholder="Search Item Descriptions"
+            placeholder="Search Item Details"
             value={searchDescription}
             onChange={(e) => setSearchDescription(e.target.value)}
           />
@@ -222,7 +232,7 @@ const ItemsList = () => {
           </motion.div>
         ))}
       </div>
-      
+
       {/* Pagination */}
       <nav aria-label="Page navigation">
         <ul className="pagination justify-content-center mt-3">

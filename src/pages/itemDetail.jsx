@@ -112,6 +112,7 @@ const ItemDetail = () => {
                   Write Them An Email
                 </button>
               </div>
+              (this does not work yet, update soon!!!)
             </div>
           )}
         </div>

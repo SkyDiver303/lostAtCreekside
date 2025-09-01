@@ -1,21 +1,61 @@
-  const colors = [
-    "Colors",
-    "red",
-    "blue",
-    "green",
-  ];
-  const types = [
-    "Item Types",
-    "electronics",
-    "clothing",
-    "accessories",
-    "documents",
-    "other",
-  ];
-  const locations = [
-    "Locations",
-    "outside",
-    "inside",
-  ]
+const colors = [
+  "Colors",
+  "Black",
+  "Blue",
+  "Brown/Tan",
+  "Clear/Transparent",
+  "Creekside Colors",
+  "Gray/Silver",
+  "Green",
+  "Multi-Colored",
+  "Orange",
+  "Pink",
+  "Purple",
+  "Rainbow",
+  "Red",
+  "White",
+  "Yellow",
+  "Other",
+];
+
+const types = [
+  "Item Types",
+  "Accessories",
+  "Backpacks",
+  "Books",
+  "Clothing",
+  "Electronics",
+  "Headphones",
+  "Keys",
+  "Laptop",
+  "Lunchboxes",
+  "Phone",
+  "School Supplies",
+  "Wallets",
+  "Water Bottles",
+  "Other",
+];
+
+const locations = [
+  "Locations",
+  "100 Hallways",
+  "200 Hallways",
+  "300 Hallways",
+  "400 Hallways",
+  "500 Hallways",
+  "600 Hallways",
+  "700 Hallways",
+  "Athletics Fields",
+  "Auditorium",
+  "Band Room",
+  "Cafeteria",
+  "Courtyard",
+  "Front Office",
+  "Gym",
+  "Library",
+  "Parking Lot",
+  "Portables",
+  "Other",
+];
 
 export { colors, types, locations };

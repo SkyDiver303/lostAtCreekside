@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { motion } from "framer-motion";
 import { listenToItems } from "../utils/database";
-import { updateSubmissionStatus } from "../utils/admin.js"; // <-- backend update function
+import { updateSubmissionStatus } from "../utils/admin.js";
 import { useNavigate } from "react-router-dom";
 import { Row, Col } from "react-bootstrap";
 import { colors, types, locations } from "../utils/filters.js";

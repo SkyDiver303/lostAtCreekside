@@ -1,4 +1,3 @@
-// admin.js
 import { db, doc, updateDoc } from "../firebase.js";
 
 /**
