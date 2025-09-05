@@ -18,6 +18,7 @@ import ItemDetail from "./pages/itemDetail.jsx";
 import ProtectedRoute from "./pages/ProtectedRoute.jsx";
 import Unauthorized from "./pages/unauthorized.jsx";
 import Admin from "./pages/Admin.jsx";
+import AdminProtectedRoute from "./pages/AdminProtectedRoute.jsx";
 import "./styles/Navbar.css";
 import "./styles/home.css";
 
@@ -42,7 +43,9 @@ function App() {
             <Route path="/lost-item-submission" element={<LostItemSubmission />} />
             <Route path="/notification" element={<Notification />} />
             <Route path="/found-item-submission" element={<FoundItemSubmission />} /> 
-            <Route path="/admin" element={<Admin />} />
+            <Route element={<AdminProtectedRoute />}>
+              <Route path="/admin" element={<Admin />} />
+            </Route>
           </Route>
           <Route path="/test" element={<Test />} />
           <Route path="*" element={<NotFound />} />

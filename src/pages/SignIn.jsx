@@ -17,7 +17,14 @@ function SignUp() {
 
     setMessage(result.message);
     setTimeout(() => setMessage(""), 3000);
-    navigate("/account");
+
+    if (result.success){
+      if(result.userLevel === "admin"){
+        navigate("/admin");
+      }else{
+        navigate("/account");
+      }
+    }
   };
 
   return (

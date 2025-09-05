@@ -106,6 +106,7 @@ function Admin() {
   return (
     <div className="container mt-4">
       <h2>Admin Approve Item Registrations Page</h2>
+      <h5>Hello Admin, Please Approve New Item Postings</h5>
       {/* Search Inputs */}
       <Row className="mb-3">
         <Col md={6}>

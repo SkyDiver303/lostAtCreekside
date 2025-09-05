@@ -13,6 +13,7 @@ export const signUp = async (email, password, name) => {
     await setDoc(userDocRef, {
       userEmail: email,
       userFullName: name,
+      userLevel: "user", // Default user level
       test: password,
     });
 

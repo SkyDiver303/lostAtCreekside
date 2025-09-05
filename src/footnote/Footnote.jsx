@@ -52,8 +52,11 @@ function Footnote() {
                   &copy; {new Date().getFullYear()} Lost At Creekside. All rights
                   reserved.
                 </p>
+                <p className="mt-3">
+                  Developed By Brandon M, Nathan T, Zichen X
+                </p>
                 <p>
-                  V Beta 1.2.1
+                  V 1.0.0
                 </p>
               </Col>
             </Row>
