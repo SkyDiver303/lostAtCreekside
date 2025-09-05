@@ -5,7 +5,7 @@ import { listenToItems } from "../utils/database";
 import { useNavigate } from "react-router-dom";
 import { Row, Col } from "react-bootstrap";
 import { colors, types, locations } from "../utils/filters.js";
-//import {format} from "date-fns";// work on date later
+import { formatDate } from "../utils/formatDate";
 
 const ItemsList = () => {
   const [items, setItems] = useState([]);
@@ -29,17 +29,19 @@ const ItemsList = () => {
     const matchesName = item.itemName
       .toLowerCase()
       .includes(searchName.toLowerCase());
-    const matchesDescription = item.itemDescription
-      .toLowerCase()
-      .includes(searchDescription.toLowerCase()) || item.additionalDetails
-      .toLowerCase()
-      .includes(searchDescription.toLowerCase()) || item.itemBrand
-      .toLowerCase()
-      .includes(searchDescription.toLowerCase()) || item.itemDate
-      .toLowerCase()
-      .includes(searchDescription.toLowerCase()) || item.itemDescription
-      .toLowerCase()
-      .includes(searchDescription.toLowerCase()) || item.itemTime;
+    const matchesDescription =
+      item.itemDescription
+        .toLowerCase()
+        .includes(searchDescription.toLowerCase()) ||
+      item.additionalDetails
+        .toLowerCase()
+        .includes(searchDescription.toLowerCase()) ||
+      item.itemBrand.toLowerCase().includes(searchDescription.toLowerCase()) ||
+      item.itemDate.toLowerCase().includes(searchDescription.toLowerCase()) ||
+      item.itemDescription
+        .toLowerCase()
+        .includes(searchDescription.toLowerCase()) ||
+      item.itemTime;
     const matchesColor =
       colorFilter === "Colors" || item.itemColor === colorFilter;
     const matchesType =
@@ -225,7 +227,8 @@ const ItemsList = () => {
                     : "text-danger"
                 }
               >
-                {item.itemStatus}: {item.itemTime} {item.itemDate}
+                {item.itemStatus}:{" "}
+                {formatDate(`${item.itemDate} ${item.itemTime}`)}
               </h5>
               <p>Location: {item.itemLocation}</p>
             </div>

@@ -193,7 +193,7 @@ function LostItemSubmission() {
             <Col md={6}>
               <Form.Group className="mb-3" controlId="itemTime">
                 <Form.Label>
-                  Time Lost (Approximate) {" "}
+                  Time Lost (Approximate){" "}
                   <span style={{ color: "red" }}>*</span>
                 </Form.Label>
                 <Form.Control
@@ -239,7 +239,9 @@ function LostItemSubmission() {
             </Col>
             <Col md={6}>
               <Form.Group className="mb-3" controlId="itemImage">
-                <Form.Label>Item Image              (this does not work yet, update soon!!!)</Form.Label>
+                <Form.Label>
+                  Item Image (this does not work yet, update soon!!!)
+                </Form.Label>
                 <Form.Control
                   type="file"
                   accept="image/jpeg,image/png,image/webp,item/jpg"
@@ -265,6 +267,11 @@ function LostItemSubmission() {
             <Button variant="primary" type="submit" className="px-5">
               Submit Lost Item
             </Button>
+          </div>
+          <br></br>
+          <div className="text-muted d-flex justify-content-center ">
+            Note: The Item Must Be First Be Approved By An Admin Before It Is
+            Published And Can Be Searched For
           </div>
         </Form>
       </motion.div>

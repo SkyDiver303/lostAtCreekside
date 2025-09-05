@@ -6,6 +6,7 @@ import { updateSubmissionStatus } from "../utils/admin.js";
 import { useNavigate } from "react-router-dom";
 import { Row, Col } from "react-bootstrap";
 import { colors, types, locations } from "../utils/filters.js";
+import { formatDate } from "../utils/formatDate";
 
 function Admin() {
   const [items, setItems] = useState([]);
@@ -30,9 +31,19 @@ function Admin() {
     const matchesName = item.itemName
       .toLowerCase()
       .includes(searchName.toLowerCase());
-    const matchesDescription = item.itemDescription
-      .toLowerCase()
-      .includes(searchDescription.toLowerCase());
+    const matchesDescription =
+      item.itemDescription
+        .toLowerCase()
+        .includes(searchDescription.toLowerCase()) ||
+      item.additionalDetails
+        .toLowerCase()
+        .includes(searchDescription.toLowerCase()) ||
+      item.itemBrand.toLowerCase().includes(searchDescription.toLowerCase()) ||
+      item.itemDate.toLowerCase().includes(searchDescription.toLowerCase()) ||
+      item.itemDescription
+        .toLowerCase()
+        .includes(searchDescription.toLowerCase()) ||
+      item.itemTime;
     const matchesColor =
       colorFilter === "Colors" || item.itemColor === colorFilter;
     const matchesType =
@@ -110,7 +121,7 @@ function Admin() {
           <input
             type="text"
             className="form-control"
-            placeholder="Search Item Descriptions"
+            placeholder="Search Item Details"
             value={searchDescription}
             onChange={(e) => setSearchDescription(e.target.value)}
           />
@@ -124,7 +135,7 @@ function Admin() {
             className="form-select"
             value={colorFilter}
             onChange={(e) => setColorFilter(e.target.value)}
-                       aria-label="Filter by category"
+            aria-label="Filter by category"
           >
             {colors.map((colors) => (
               <option key={colors} value={colors}>
@@ -159,84 +170,84 @@ function Admin() {
             ))}
           </select>
         </Col>
-              <Row className="mb-3">
-        <Col md={6}>
-          <div className="btn-group mb-6" role="group">
-            <button
-              value={"lost"}
-              onClick={(e) => setStatusFilter(e.target.value)}
-              type="button"
-              className="btn btn-outline-secondary"
+        <Row className="mb-3">
+          <Col md={6}>
+            <div className="btn-group mb-6" role="group">
+              <button
+                value={"lost"}
+                onClick={(e) => setStatusFilter(e.target.value)}
+                type="button"
+                className="btn btn-outline-secondary"
+              >
+                Lost Items
+              </button>
+              <button
+                value={"found"}
+                onClick={(e) => setStatusFilter(e.target.value)}
+                type="button"
+                className="btn btn-outline-secondary"
+              >
+                Found Items
+              </button>
+              <button
+                value={"recovered"}
+                onClick={(e) => setStatusFilter(e.target.value)}
+                type="button"
+                className="btn btn-outline-secondary"
+              >
+                Recovered Items
+              </button>
+              <button
+                value={"All Statuses"}
+                onClick={(e) => setStatusFilter(e.target.value)}
+                type="button"
+                className="btn btn-outline-secondary ms-2"
+              >
+                All
+              </button>
+            </div>
+          </Col>
+          <Col md={6}>
+            <div
+              className="btn-group mb-6"
+              role="group"
+              style={{ float: "right" }}
             >
-              Lost Items
-            </button>
-            <button
-              value={"found"}
-              onClick={(e) => setStatusFilter(e.target.value)}
-              type="button"
-              className="btn btn-outline-secondary"
-            >
-              Found Items
-            </button>
-            <button
-              value={"recovered"}
-              onClick={(e) => setStatusFilter(e.target.value)}
-              type="button"
-              className="btn btn-outline-secondary"
-            >
-              Recovered Items
-            </button>
-            <button
-              value={"All Statuses"}
-              onClick={(e) => setStatusFilter(e.target.value)}
-              type="button"
-              className="btn btn-outline-secondary ms-2"
-            >
-              All
-            </button>
-          </div>
-        </Col>
-        <Col md={6}>
-          <div
-            className="btn-group mb-6"
-            role="group"
-            style={{ float: "right" }}
-          >
-                        <button
-              value={"All Reviews"}
-              onClick={(e) => setReviewFilter(e.target.value)}
-              type="button"
-              className="btn btn-outline-secondary"
-            >
-              All
-            </button> 
-            <button
-              value={"approved"}
-              onClick={(e) => setReviewFilter(e.target.value)}
-              type="button"
-              className="btn btn-outline-secondary ms-2"
-            >
-              Approved
-            </button>
-            <button
-              value={"pending"}
-              onClick={(e) => setReviewFilter(e.target.value)}
-              type="button"
-              className="btn btn-outline-secondary"
-            >
-              Not Reviewed
-            </button>
-            <button
-              value={"disapproved"}
-              onClick={(e) => setReviewFilter(e.target.value)}
-              type="button"
-              className="btn btn-outline-secondary"
-            >
-              Disapproved
-            </button>
-          </div>
-        </Col>
-      </Row>
+              <button
+                value={"All Reviews"}
+                onClick={(e) => setReviewFilter(e.target.value)}
+                type="button"
+                className="btn btn-outline-secondary"
+              >
+                All
+              </button>
+              <button
+                value={"approved"}
+                onClick={(e) => setReviewFilter(e.target.value)}
+                type="button"
+                className="btn btn-outline-secondary ms-2"
+              >
+                Approved
+              </button>
+              <button
+                value={"pending"}
+                onClick={(e) => setReviewFilter(e.target.value)}
+                type="button"
+                className="btn btn-outline-secondary"
+              >
+                Not Reviewed
+              </button>
+              <button
+                value={"disapproved"}
+                onClick={(e) => setReviewFilter(e.target.value)}
+                type="button"
+                className="btn btn-outline-secondary"
+              >
+                Disapproved
+              </button>
+            </div>
+          </Col>
+        </Row>
       </Row>
 
       {/* Item List */}
@@ -278,7 +289,8 @@ function Admin() {
                     : "text-danger"
                 }
               >
-                {item.itemStatus}: {item.itemTime} {item.itemDate}
+                {item.itemStatus}:{" "}
+                {formatDate(`${item.itemDate} ${item.itemTime}`)}
               </h5>
               <p>Location: {item.itemLocation}</p>
 

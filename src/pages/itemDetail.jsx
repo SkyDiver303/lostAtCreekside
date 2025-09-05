@@ -2,12 +2,13 @@ import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { listenToItems } from "../utils/database";
+import { formatDate } from "../utils/formatDate";
 
 const ItemDetail = () => {
   const { id } = useParams();
   const [item, setItem] = useState(null);
   const [itemStatus, setItemStatus] = useState("");
-  const [submissionStatus, setSubmissionStatus] = useState("");
+
   const [showMessageForm, setShowMessageForm] = useState(false);
 
   useEffect(() => {
@@ -21,7 +22,6 @@ const ItemDetail = () => {
   useEffect(() => {
     if (item) {
       setItemStatus(item.itemStatus);
-      setSubmissionStatus(item.submissionStatus);
     }
   }, [item]);
 
@@ -40,8 +40,9 @@ const ItemDetail = () => {
         <strong>{item.itemStatus}</strong>
       </h4>
       <h5>
-        <strong>Stolen:</strong> {item.itemLocation} <strong>on</strong>{" "}
-        {item.itemDate} <strong>at</strong> {item.itemTime}
+        <strong>Stolen On:</strong>{" "}
+        {formatDate(`${item.itemDate} ${item.itemTime}`)} <strong>At</strong>{" "}
+        {item.itemLocation}
       </h5>
       <div>
         {item.submissionStatus === "pending" ? (
@@ -121,13 +122,13 @@ const ItemDetail = () => {
       <div className="row text-muted mt-4">
         <div className="col-md-6">
           <p>
+            <strong>Item Name:</strong> {item.itemName}
+          </p>
+          <p>
             <strong>Item Type:</strong> {item.itemType}
           </p>
           <p>
             <strong>Item Color:</strong> {item.itemColor}
-          </p>
-          <p>
-            <strong>Item Brand:</strong> {item.itemBrand || "Unknown"}
           </p>
         </div>
         <div className="col-md-6">
@@ -135,10 +136,11 @@ const ItemDetail = () => {
             <strong>Location Lost:</strong> {item.itemLocation}
           </p>
           <p>
-            <strong>Date Lost:</strong> {item.itemDate}
+            <strong>When Lost:</strong>{" "}
+            {formatDate(`${item.itemDate} ${item.itemTime}`)}
           </p>
           <p>
-            <strong>Time Lost (Approximate):</strong> {item.itemTime}
+            <strong>Item Brand:</strong> {item.itemBrand || "Unknown"}
           </p>
         </div>
       </div>
