@@ -3,13 +3,35 @@ import { useParams } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { listenToItems } from "../utils/database";
 import { formatDate } from "../utils/formatDate";
+import { Form, Modal, Button } from "react-bootstrap";
+import { mail } from "../utils/message.js";
+import { getUserInfo } from "../utils/userinfo.js";
 
 const ItemDetail = () => {
   const { id } = useParams();
   const [item, setItem] = useState(null);
   const [itemStatus, setItemStatus] = useState("");
-
+  const [message, setMessage] = useState("");
+  const [modalMessage, setModalMessage] = useState("");
+  const [showModal, setShowModal] = useState(false);
   const [showMessageForm, setShowMessageForm] = useState(false);
+  const [itemEmail, setItemEmail] = useState("");
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!message) {
+      setModalMessage("Please Fill In A Message");
+      setShowModal(true);
+      return;
+    }
+    const result = await mail(message, item.userId, item.id);
+    if (result.success) {
+      setMessage("");
+      setModalMessage("Message Has Been Sent");
+      setShowModal(true);
+      setShowMessageForm(false);
+    }
+  };
 
   useEffect(() => {
     const unsubscribe = listenToItems((items) => {
@@ -25,7 +47,17 @@ const ItemDetail = () => {
     }
   }, [item]);
 
+  useEffect(() => {
+    if (item?.userId) {
+      getUserInfo(item.userId)
+        .then((data) => setItemEmail(data?.userEmail || ""))
+        .catch((err) => console.error("Error getting user info:", err));
+    }
+  }, [item]);
+
   if (!item) return <div className="container mt-4">Loading...</div>;
+
+  const handleCloseModal = () => setShowModal(false);
 
   return (
     <div className="container mt-4">
@@ -97,23 +129,27 @@ const ItemDetail = () => {
                     : "Write Them A Message"}
                 </button>
                 {showMessageForm && (
-                  <div className="mt-3">
+                  <Form className="mt-3" onSubmit={handleSubmit}>
                     <textarea
                       className="form-control mb-2"
                       rows="4"
+                      value={message}
+                      onChange={(e) => setMessage(e.target.value)}
                       placeholder="Type your message here..."
                     ></textarea>
                     <button className="btn btn-light w-100">
                       Send Message
                     </button>
-                  </div>
+                  </Form>
                 )}
                 <br></br>
-                <button className="btn btn-secondary btn-lg w-100">
+                <a
+                  className="btn btn-secondary btn-lg w-100"
+                  href={`mailto:${itemEmail}`}
+                >
                   Write Them An Email
-                </button>
+                </a>
               </div>
-              (this does not work yet, update soon!!!)
             </div>
           )}
         </div>
@@ -164,6 +200,17 @@ const ItemDetail = () => {
       <br></br>
       <br></br>
       <br></br>
+      <Modal show={showModal} onHide={handleCloseModal}>
+        <Modal.Header closeButton>
+          <Modal.Title>Submission Status</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>{modalMessage}</Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={handleCloseModal}>
+            Close
+          </Button>
+        </Modal.Footer>
+      </Modal>
     </div>
   );
 };
