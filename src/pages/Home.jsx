@@ -10,7 +10,7 @@ const Home = () => {
   };
   const navigate = useNavigate();
   const info = () => {
-    navigate("/info");
+    navigate("/help");
   };
   const jobsToApply = () => {
     navigate("/jobs-to-apply");
@@ -126,7 +126,7 @@ const Home = () => {
               {
                 name: "Oliver Neiman",
                 role: "Student",
-                quote: "The versatility and simplicity of the website, along with the intuitively designed features makes this website one of a kind",
+                quote: "The versatility and simplicity of the website, along with the intuitively designed features makes this website one of a kind.",
                 img: "../images/oliverbla.jpg",
               },
             ].map((story, index) => (
