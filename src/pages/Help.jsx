@@ -4,10 +4,6 @@ import { motion } from "framer-motion";
 import { Container, Row, Col, Button } from "react-bootstrap";
 import { Button } from "react-bootstrap";
 
-const navigate = useNavigate();
-const judge = () => {
-    navigate("/judge")
-}
 
 function Help() {
     return(
