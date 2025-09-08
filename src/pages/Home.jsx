@@ -38,7 +38,7 @@ const Home = () => {
           <p className="lead mb-4">
             Finding Your Lost Items At Creekside Highschool
           </p>
-          <Button variant="light" size="lg" onClick={info}>
+          <Button variant="light" size="lg" onClick={gotohelp}>
             Learn More➔
           </Button>
         </Container>
