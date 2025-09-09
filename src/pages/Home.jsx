@@ -9,7 +9,7 @@ const Home = () => {
     visible: { opacity: 1, y: 0, transition: { duration: 0.8 } },
   };
   const navigate = useNavigate();
-  const info = () => {
+  const gotohelp = () => {
     navigate("/help");
   };
   const jobsToApply = () => {
@@ -38,7 +38,7 @@ const Home = () => {
           <p className="lead mb-4">
             Finding Your Lost Items At Creekside Highschool
           </p>
-          <Button variant="light" size="lg" onClick={gotohelp}>
+          <Button variant="light" size="lg" onClick={() => document.getElementById("how-it-works").scrollIntoView({ behavior: "smooth" })}>
             Learn More➔
           </Button>
         </Container>
@@ -155,6 +155,7 @@ const Home = () => {
       </section>
 
       <section
+        id="how-it-works"
         className="py-5"
         style={{ minHeight: "100vh", backgroundColor: "#ffff" }}
       >
