@@ -85,9 +85,9 @@ function Admin() {
   };
 
   // Handle submission status change
-  const handleSelectChange = async (itemId, newStatus) => {
+  const handleSelectChange = async (itemId, newStatus, itemName, receiverId) => {
     try {
-      await updateSubmissionStatus(itemId, newStatus); // <-- call backend
+      await updateSubmissionStatus(itemId, newStatus, itemName, receiverId); // <-- call backend
       // Optimistic UI update
       setItems((prev) =>
         prev.map((item) =>
@@ -299,7 +299,7 @@ function Admin() {
                 className="form-select"
                 style={{ width: "150px", float: "right" }}
                 value={item.submissionStatus || "pending"}
-                onChange={(e) => handleSelectChange(item.id, e.target.value)}
+                onChange={(e) => handleSelectChange(item.id, e.target.value, item.itemName, item.userId)}
               >
                 <option value="pending">Not Reviewed Yet</option>
                 <option value="approved">Approve</option>

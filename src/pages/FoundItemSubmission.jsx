@@ -32,7 +32,7 @@ function FoundItemSubmission() {
       !itemColor ||
       !itemTime
     ) {
-      setModalMessage("Please fill in all required fields.");
+      setModalMessage("Please Fill In All Required Fields.");
       setShowModal(true);
       return;
     }

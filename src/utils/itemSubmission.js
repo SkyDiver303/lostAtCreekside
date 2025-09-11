@@ -3,12 +3,9 @@ import {
   auth,
   collection,
   addDoc,
-  /*
-  ref,
-  uploadBytes,
-  getDownloadURL,
-  storage,*/
+  /* ref, uploadBytes, getDownloadURL, storage, */
 } from "../firebase.js";
+import { submissionMade } from "../utils/message.js";
 
 export const itemSubmission = async (
   submissionType,
@@ -64,12 +61,15 @@ export const itemSubmission = async (
       itemData.itemImageUrl = imageUrl;
     }
     */
-    // Save to Firestore
-    await addDoc(itemsCollection, itemData);
+    // Save to Firestore and get the document reference
+    const docRef = await addDoc(itemsCollection, itemData);
+    const itemId = docRef.id; // Get the ID of the newly created document
 
     return {
       success: true,
       message: `${submissionType} item reported successfully`,
+      itemId, // Include the item ID in the response
+      submissionMade: submissionMade({ itemId, itemName }), // Pass itemId and itemName to submissionMade
     };
   } catch (error) {
     console.error(`Error reporting ${submissionType} item:`, error);
