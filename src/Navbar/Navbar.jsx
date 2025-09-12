@@ -3,10 +3,12 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import { Link, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { getAuth, onAuthStateChanged } from "../firebase.js";
+import { notificationRead } from "../utils/notification.js";
 
 function Navbar() {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [user, setUser] = useState(null);
+  const [hasNotifications, setHasNotifications] = useState(true);
   const navigate = useNavigate();
   const auth = getAuth();
 
@@ -16,6 +18,20 @@ function Navbar() {
     });
     return () => unsubscribe();
   }, [auth]);
+useEffect(() => {
+  if (!user) {
+    setHasNotifications(false); // No user logged in, so no notifications
+    return; // Exit early if no user
+  }
+
+  // Set up real-time listener for notifications
+  const unsubscribe = notificationRead(user, (hasNoUnreadMessages) => {
+    setHasNotifications(!hasNoUnreadMessages); // Invert: true if unread messages exist
+  });
+
+  // Cleanup the listener when component unmounts or user changes
+  return () => unsubscribe();
+}, [user]);
 
   const handleLogout = async () => {
     try {
@@ -144,7 +160,19 @@ function Navbar() {
                           whileHover={{ scale: 1.1 }}
                           whileTap={{ scale: 0.9 }}
                         >
-                          Notification
+                          <img
+                            src={
+                              hasNotifications
+                                ? "../images/alertNotification.png"
+                                : "../images/nonNotification.png"
+                            }
+                            alt={
+                              hasNotifications
+                                ? "Notifications"
+                                : "No Notifications"
+                            }
+                            style={{ width: "45px", height: "45px" }}
+                          />
                         </motion.div>
                       </Link>
                     </li>
@@ -157,6 +185,7 @@ function Navbar() {
                           animate={{ y: 0 }}
                           whileHover={{ scale: 1.1 }}
                           whileTap={{ scale: 0.9 }}
+                          style={{ marginTop: "10px" }}
                         >
                           Account
                         </motion.div>
