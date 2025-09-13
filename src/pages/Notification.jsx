@@ -140,7 +140,52 @@ function Notification() {
                         </span>
                       </p>
                     </>
-                  ) : notif.messageType === "matchMade" ? (
+                  ) : notif.messageType === "messageReceipt" ? (
+                    <>
+                      <strong>Notification</strong>{" "}
+                      <small className="text-muted ms-2">
+                        {timeAgo(notif.timeStamp)}
+                      </small>
+                      <p className="mb-0">
+                        Your Message To Item, {notif.itemName} Has Been Made
+                      </p>
+                      <p className="mb-0">
+                        The Message You Have Sent: {notif.message}
+                      </p>
+                      <p className="mb-0">
+                        Item:{" "}
+                        <span
+                          role="button"
+                          className="text-primary"
+                          style={{ cursor: "pointer" }}
+                          onClick={() => handleItemClick(notif.itemId)}
+                        >
+                          Item Link
+                        </span>
+                      </p>
+                    </>
+                  ) : notif.messageType === "itemStatus" ? (
+                    <>
+                    <strong>Notification</strong>{" "}
+                      <small className="text-muted ms-2">
+                        {timeAgo(notif.timeStamp)}
+                      </small>
+                      <p className="mb-0">
+                        Your Message To Item, {notif.itemName} Status Has Been Changed To {notif.newItemStatus}
+                      </p>
+                      <p className="mb-0">
+                        Item:{" "}
+                        <span
+                          role="button"
+                          className="text-primary"
+                          style={{ cursor: "pointer" }}
+                          onClick={() => handleItemClick(notif.itemId)}
+                        >
+                          Item Link
+                        </span>
+                      </p>
+                    </>
+                  ): notif.messageType === "matchMade" ? (
                     <>
                       <strong>Notification</strong> <p>Match Made in heaven</p>
                     </>

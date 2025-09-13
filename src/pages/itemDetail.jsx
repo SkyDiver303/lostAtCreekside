@@ -4,8 +4,10 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import { listenToItems } from "../utils/database";
 import { formatDate } from "../utils/formatDate";
 import { Form, Modal, Button } from "react-bootstrap";
-import { mail } from "../utils/message.js";
+import { mail, receipt } from "../utils/message.js";
 import { getUserInfo } from "../utils/userinfo.js";
+import { auth } from "../firebase.js";
+import { updateItemStatus } from "../utils/admin.js"
 
 const ItemDetail = () => {
   const { id } = useParams();
@@ -16,6 +18,7 @@ const ItemDetail = () => {
   const [showModal, setShowModal] = useState(false);
   const [showMessageForm, setShowMessageForm] = useState(false);
   const [itemEmail, setItemEmail] = useState("");
+  const currentUserId = auth.currentUser.uid;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -25,6 +28,7 @@ const ItemDetail = () => {
       return;
     }
     const result = await mail(message, item.userId, item.id);
+    receipt(message, item.userId, item.id, item.itemName);
     if (result.success) {
       setMessage("");
       setModalMessage("Message Has Been Sent");
@@ -150,6 +154,34 @@ const ItemDetail = () => {
                   Write Them An Email
                 </a>
               </div>
+            </div>
+          )}
+          <br></br>
+          <br></br>
+          {item.userId === currentUserId && (
+            <div
+              className="card"
+              style={{
+                backgroundColor: "#333",
+                color: "#fff",
+                border: "none",
+                borderRadius: "10px",
+              }}
+            >
+              <div className="card-body text-center">
+                <p>Is This Item Recovered?</p>
+                <h1 className="card-title">Change Lost Item Status</h1>
+
+              <select
+                className="form-select"
+                value={item.itemStatus || "pending"}
+                onChange={(e) => updateItemStatus(item.id, e.target.value,item.itemName)}
+              >
+                <option value="found">Found Items</option>
+                <option value="lost">Lost Items</option>
+                <option value="recovered">Recovered</option>
+              </select>
+                            </div>
             </div>
           )}
         </div>

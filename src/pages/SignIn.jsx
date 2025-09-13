@@ -20,7 +20,7 @@ function SignUp() {
 
     if (result.success){
       if(result.userLevel === "admin"){
-        navigate("/admin");
+        navigate("/account");
       }else{
         navigate("/account");
       }
