@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { motion } from "framer-motion";
 import { listenToItems } from "../utils/database";
@@ -18,52 +18,82 @@ function Admin() {
   const [locationFilter, setLocationFilter] = useState("Locations");
   const [statusFilter, setStatusFilter] = useState("All Statuses");
   const [reviewFilter, setReviewFilter] = useState("All Reviews");
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
   const entriesPerPage = 3;
   const navigate = useNavigate();
 
   useEffect(() => {
-    const unsubscribe = listenToItems(setItems);
+    const unsubscribe = listenToItems(
+      (items) => {
+        setItems(items);
+        setIsLoading(false);
+      },
+      (error) => {
+        console.error("Error fetching items:", error);
+        setError("Failed to load items. Please try again later.");
+        setIsLoading(false);
+      }
+    );
     return () => unsubscribe();
   }, []);
 
-  // Filter items
-  const filteredItems = items.filter((item) => {
-    const matchesName = item.itemName
-      .toLowerCase()
-      .includes(searchName.toLowerCase());
-    const matchesDescription =
-      item.itemDescription
-        .toLowerCase()
-        .includes(searchDescription.toLowerCase()) ||
-      item.additionalDetails
-        .toLowerCase()
-        .includes(searchDescription.toLowerCase()) ||
-      item.itemBrand.toLowerCase().includes(searchDescription.toLowerCase()) ||
-      item.itemDate.toLowerCase().includes(searchDescription.toLowerCase()) ||
-      item.itemDescription
-        .toLowerCase()
-        .includes(searchDescription.toLowerCase()) ||
-      item.itemTime;
-    const matchesColor =
-      colorFilter === "Colors" || item.itemColor === colorFilter;
-    const matchesType =
-      typeFilter === "Item Types" || item.itemType === typeFilter;
-    const matchesLocation =
-      locationFilter === "Locations" || item.itemLocation === locationFilter;
-    const matchesStatus =
-      statusFilter === "All Statuses" || item.itemStatus === statusFilter;
-    const matchesReview =
-      reviewFilter === "All Reviews" || item.submissionStatus === reviewFilter;
-    return (
-      matchesName &&
-      matchesDescription &&
-      matchesColor &&
-      matchesType &&
-      matchesLocation &&
-      matchesStatus &&
-      matchesReview
-    );
-  });
+  // Cache lowercase search terms
+  const lowerSearchName = searchName.toLowerCase();
+  const lowerSearchDescription = searchDescription.toLowerCase();
+
+  // Memoize filtered items
+  const filteredItems = useMemo(() => {
+    return items.filter((item) => {
+      const matchesName = item.itemName
+        ? item.itemName.toLowerCase().includes(lowerSearchName)
+        : false;
+      const matchesDescription =
+        (item.itemDescription
+          ? item.itemDescription.toLowerCase().includes(lowerSearchDescription)
+          : false) ||
+        (item.additionalDetails
+          ? item.additionalDetails.toLowerCase().includes(lowerSearchDescription)
+          : false) ||
+        (item.itemBrand
+          ? item.itemBrand.toLowerCase().includes(lowerSearchDescription)
+          : false) ||
+        (item.itemDate
+          ? item.itemDate.toLowerCase().includes(lowerSearchDescription)
+          : false) ||
+        (item.itemTime
+          ? item.itemTime.toLowerCase().includes(lowerSearchDescription)
+          : false);
+      const matchesColor =
+        colorFilter === "Colors" || item.itemColor === colorFilter;
+      const matchesType =
+        typeFilter === "Item Types" || item.itemType === typeFilter;
+      const matchesLocation =
+        locationFilter === "Locations" || item.itemLocation === locationFilter;
+      const matchesStatus =
+        statusFilter === "All Statuses" || item.itemStatus === statusFilter;
+      const matchesReview =
+        reviewFilter === "All Reviews" || item.submissionStatus === reviewFilter;
+      return (
+        matchesName &&
+        matchesDescription &&
+        matchesColor &&
+        matchesType &&
+        matchesLocation &&
+        matchesStatus &&
+        matchesReview
+      );
+    });
+  }, [
+    items,
+    lowerSearchName,
+    lowerSearchDescription,
+    colorFilter,
+    typeFilter,
+    locationFilter,
+    statusFilter,
+    reviewFilter,
+  ]);
 
   // Pagination logic
   const indexOfLastEntry = currentPage * entriesPerPage;
@@ -87,8 +117,7 @@ function Admin() {
   // Handle submission status change
   const handleSelectChange = async (itemId, newStatus, itemName, receiverId) => {
     try {
-      await updateSubmissionStatus(itemId, newStatus, itemName, receiverId); // <-- call backend
-      // Optimistic UI update
+      await updateSubmissionStatus(itemId, newStatus, itemName, receiverId);
       setItems((prev) =>
         prev.map((item) =>
           item.id === itemId ? { ...item, submissionStatus: newStatus } : item
@@ -96,18 +125,17 @@ function Admin() {
       );
     } catch (err) {
       console.error("Failed to update submission status:", err);
-      alert("Failed to update submission status.");
+      setError(`Failed to update status for ${itemName}. Please try again.`);
     }
   };
 
-  // Generate array of page numbers for pagination
   const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
 
   return (
     <div className="container mt-4">
       <h2>Admin Approve Item Registrations Page</h2>
       <h5>Hello Admin, Please Approve New Item Postings</h5>
-      {/* Search Inputs */}
+      {error && <div className="alert alert-danger">{error}</div>}
       <Row className="mb-3">
         <Col md={6}>
           <input
@@ -116,6 +144,7 @@ function Admin() {
             placeholder="Search Item Names"
             value={searchName}
             onChange={(e) => setSearchName(e.target.value)}
+            aria-label="Search by item name"
           />
         </Col>
         <Col md={6}>
@@ -125,22 +154,21 @@ function Admin() {
             placeholder="Search Item Details"
             value={searchDescription}
             onChange={(e) => setSearchDescription(e.target.value)}
+            aria-label="Search by item details"
           />
         </Col>
       </Row>
-
-      {/* Filters */}
       <Row className="mb-1">
         <Col className="mb-4">
           <select
             className="form-select"
             value={colorFilter}
             onChange={(e) => setColorFilter(e.target.value)}
-            aria-label="Filter by category"
+            aria-label="Filter by color"
           >
-            {colors.map((colors) => (
-              <option key={colors} value={colors}>
-                {colors}
+            {colors.map((color) => (
+              <option key={color} value={color}>
+                {color}
               </option>
             ))}
           </select>
@@ -150,10 +178,11 @@ function Admin() {
             className="form-select"
             value={locationFilter}
             onChange={(e) => setLocationFilter(e.target.value)}
+            aria-label="Filter by location"
           >
-            {locations.map((locations) => (
-              <option key={locations} value={locations}>
-                {locations}
+            {locations.map((location) => (
+              <option key={location} value={location}>
+                {location}
               </option>
             ))}
           </select>
@@ -163,6 +192,7 @@ function Admin() {
             className="form-select"
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
+            aria-label="Filter by item type"
           >
             {types.map((type) => (
               <option key={type} value={type}>
@@ -171,173 +201,177 @@ function Admin() {
             ))}
           </select>
         </Col>
-        <Row className="mb-3">
-          <Col md={6}>
-            <div className="btn-group mb-6" role="group">
-              <button
-                value={"lost"}
-                onClick={(e) => setStatusFilter(e.target.value)}
-                type="button"
-                className="btn btn-outline-secondary"
-              >
-                Lost Items
-              </button>
-              <button
-                value={"found"}
-                onClick={(e) => setStatusFilter(e.target.value)}
-                type="button"
-                className="btn btn-outline-secondary"
-              >
-                Found Items
-              </button>
-              <button
-                value={"recovered"}
-                onClick={(e) => setStatusFilter(e.target.value)}
-                type="button"
-                className="btn btn-outline-secondary"
-              >
-                Recovered Items
-              </button>
-              <button
-                value={"All Statuses"}
-                onClick={(e) => setStatusFilter(e.target.value)}
-                type="button"
-                className="btn btn-outline-secondary ms-2"
-              >
-                All
-              </button>
-            </div>
-          </Col>
-          <Col md={6}>
-            <div
-              className="btn-group mb-6"
-              role="group"
-              style={{ float: "right" }}
-            >
-              <button
-                value={"All Reviews"}
-                onClick={(e) => setReviewFilter(e.target.value)}
-                type="button"
-                className="btn btn-outline-secondary"
-              >
-                All
-              </button>
-              <button
-                value={"approved"}
-                onClick={(e) => setReviewFilter(e.target.value)}
-                type="button"
-                className="btn btn-outline-secondary ms-2"
-              >
-                Approved
-              </button>
-              <button
-                value={"pending"}
-                onClick={(e) => setReviewFilter(e.target.value)}
-                type="button"
-                className="btn btn-outline-secondary"
-              >
-                Not Reviewed
-              </button>
-              <button
-                value={"disapproved"}
-                onClick={(e) => setReviewFilter(e.target.value)}
-                type="button"
-                className="btn btn-outline-secondary"
-              >
-                Disapproved
-              </button>
-            </div>
-          </Col>
-        </Row>
       </Row>
-
-      {/* Item List */}
-      <div className="list-group">
-        {currentEntries.map((item, index) => (
-          <motion.div
-            key={item.id}
-            className="list-group-item d-flex align-items-start mb-3 bg-light"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.1 }}
-          >
-            <img
-              src={item.itemImage || "../images/noItem.png"}
-              alt="Item"
-              className="me-3 img-with-border"
-              style={{
-                width: "100px",
-                height: "100px",
-                objectFit: "cover",
-                cursor: "pointer",
-              }}
-              onClick={() => handleItemClick(item.id)}
-            />
-            <div
-              className="flex-grow-1"
-              style={{ cursor: "pointer" }}
-              onClick={() => handleItemClick(item.id)}
+      <Row className="mb-3">
+        <Col md={6}>
+          <div className="btn-group mb-6" role="group">
+            <button
+              onClick={() => setStatusFilter("lost")}
+              type="button"
+              className="btn btn-outline-secondary"
+              aria-label="Filter by lost items"
             >
-              <h5>{item.itemName}</h5>
-              <p>Item Type: {item.itemType}</p>
-              <p>Item Color: {item.itemColor}</p>
-            </div>
-            <div className="text-end">
-              <h5
-                className={
-                  item.itemStatus === "recovered"
-                    ? "text-success"
-                    : "text-danger"
-                }
+              Lost Items
+            </button>
+            <button
+              onClick={() => setStatusFilter("found")}
+              type="button"
+              className="btn btn-outline-secondary"
+              aria-label="Filter by found items"
+            >
+              Found Items
+            </button>
+            <button
+              onClick={() => setStatusFilter("recovered")}
+              type="button"
+              className="btn btn-outline-secondary"
+              aria-label="Filter by recovered items"
+            >
+              Recovered Items
+            </button>
+            <button
+              onClick={() => setStatusFilter("All Statuses")}
+              type="button"
+              className="btn btn-outline-secondary ms-2"
+              aria-label="Show all item statuses"
+            >
+              All
+            </button>
+          </div>
+        </Col>
+        <Col md={6}>
+          <div className="btn-group mb-6" role="group" style={{ float: "right" }}>
+            <button
+              onClick={() => setReviewFilter("All Reviews")}
+              type="button"
+              className="btn btn-outline-secondary"
+              aria-label="Show all review statuses"
+            >
+              All
+            </button>
+            <button
+              onClick={() => setReviewFilter("approved")}
+              type="button"
+              className="btn btn-outline-secondary ms-2"
+              aria-label="Filter by approved items"
+            >
+              Approved
+            </button>
+            <button
+              onClick={() => setReviewFilter("pending")}
+              type="button"
+              className="btn btn-outline-secondary"
+              aria-label="Filter by pending items"
+            >
+              Not Reviewed
+            </button>
+            <button
+              onClick={() => setReviewFilter("disapproved")}
+              type="button"
+              className="btn btn-outline-secondary"
+              aria-label="Filter by disapproved items"
+            >
+              Disapproved
+            </button>
+          </div>
+        </Col>
+      </Row>
+      <div className="list-group">
+        {isLoading ? (
+          <p className="text-center">Loading items...</p>
+        ) : currentEntries.length === 0 ? (
+          <p className="text-center">No items match your search criteria.</p>
+        ) : (
+          currentEntries.map((item, index) => (
+            <motion.div
+              key={item.id}
+              className="list-group-item d-flex align-items-start mb-3 bg-light"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.1 }}
+            >
+              <img
+                src={item.itemImage ?? "../images/noItem.png"}
+                alt={item.itemName ?? "Item"}
+                className="me-3 img-with-border"
+                style={{
+                  width: "100px",
+                  height: "100px",
+                  objectFit: "cover",
+                  cursor: "pointer",
+                }}
+                onClick={() => handleItemClick(item.id)}
+              />
+              <div
+                className="flex-grow-1"
+                style={{ cursor: "pointer" }}
+                onClick={() => handleItemClick(item.id)}
               >
-                {item.itemStatus}:{" "}
-                {formatDate(`${item.itemDate} ${item.itemTime}`)}
-              </h5>
-              <p>Location: {item.itemLocation}</p>
-
-              <select
-                className="form-select"
-                style={{ width: "150px", float: "right" }}
-                value={item.submissionStatus || "pending"}
-                onChange={(e) => handleSelectChange(item.id, e.target.value, item.itemName, item.userId)}
-              >
-                <option value="pending">Not Reviewed Yet</option>
-                <option value="approved">Approve</option>
-                <option value="disapproved">Disapprove</option>
-              </select>
-            </div>
-          </motion.div>
-        ))}
+                <h5>{item.itemName ?? "Unnamed Item"}</h5>
+                <p>Item Type: {item.itemType ?? "Unknown Type"}</p>
+                <p>Item Color: {item.itemColor ?? "Unknown Color"}</p>
+              </div>
+              <div className="text-end">
+                <h5
+                  className={
+                    item.itemStatus === "recovered"
+                      ? "text-success"
+                      : "text-danger"
+                  }
+                >
+                  {item.itemStatus ?? "Unknown Status"}:{" "}
+                  {formatDate(
+                    `${item.itemDate ?? ""} ${item.itemTime ?? ""}`
+                  )}
+                </h5>
+                <p>Location: {item.itemLocation ?? "Unknown Location"}</p>
+                <select
+                  className="form-select"
+                  style={{ width: "150px", float: "right" }}
+                  value={item.submissionStatus ?? "pending"}
+                  onChange={(e) =>
+                    handleSelectChange(
+                      item.id,
+                      e.target.value,
+                      item.itemName ?? "Unnamed Item",
+                      item.userId ?? ""
+                    )
+                  }
+                  aria-label={`Review status for ${item.itemName ?? "item"}`}
+                >
+                  <option value="pending">Not Reviewed Yet</option>
+                  <option value="approved">Approve</option>
+                  <option value="disapproved">Disapprove</option>
+                </select>
+              </div>
+            </motion.div>
+          ))
+        )}
       </div>
-
-      {/* Pagination */}
       <nav aria-label="Page navigation">
         <ul className="pagination justify-content-center mt-3">
           <li className={`page-item ${currentPage === 1 ? "disabled" : ""}`}>
-            <a
+            <button
               className="page-link"
-              onClick={(e) => {
-                e.preventDefault();
-                handlePageChange(currentPage - 1);
-              }}
+              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={currentPage === 1}
+              aria-label="Previous page"
             >
               Previous
-            </a>
+            </button>
           </li>
           {pageNumbers.map((number) => (
             <li
               key={number}
               className={`page-item ${currentPage === number ? "active" : ""}`}
             >
-              <a
+              <button
                 className="page-link"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handlePageChange(number);
-                }}
+                onClick={() => handlePageChange(number)}
+                aria-label={`Page ${number}`}
               >
                 {number}
-              </a>
+              </button>
             </li>
           ))}
           <li
@@ -345,15 +379,14 @@ function Admin() {
               currentPage === totalPages ? "disabled" : ""
             }`}
           >
-            <a
+            <button
               className="page-link"
-              onClick={(e) => {
-                e.preventDefault();
-                handlePageChange(currentPage + 1);
-              }}
+              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={currentPage === totalPages}
+              aria-label="Next page"
             >
               Next
-            </a>
+            </button>
           </li>
         </ul>
       </nav>

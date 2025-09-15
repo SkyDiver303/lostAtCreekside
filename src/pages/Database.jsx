@@ -20,28 +20,37 @@ const ItemsList = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const unsubscribe = listenToItems(setItems);
+    const unsubscribe = listenToItems(
+      (items) => setItems(items),
+      (error) => console.error("Error fetching items:", error)
+    );
     return () => unsubscribe();
   }, []);
 
   // Filter items
+  const lowerSearchName = searchName.toLowerCase();
+  const lowerSearchDescription = searchDescription.toLowerCase();
+
   const filteredItems = items.filter((item) => {
     const matchesName = item.itemName
-      .toLowerCase()
-      .includes(searchName.toLowerCase());
+      ? item.itemName.toLowerCase().includes(lowerSearchName)
+      : false;
     const matchesDescription =
-      item.itemDescription
-        .toLowerCase()
-        .includes(searchDescription.toLowerCase()) ||
-      item.additionalDetails
-        .toLowerCase()
-        .includes(searchDescription.toLowerCase()) ||
-      item.itemBrand.toLowerCase().includes(searchDescription.toLowerCase()) ||
-      item.itemDate.toLowerCase().includes(searchDescription.toLowerCase()) ||
-      item.itemDescription
-        .toLowerCase()
-        .includes(searchDescription.toLowerCase()) ||
-      item.itemTime;
+      (item.itemDescription
+        ? item.itemDescription.toLowerCase().includes(lowerSearchDescription)
+        : false) ||
+      (item.additionalDetails
+        ? item.additionalDetails.toLowerCase().includes(lowerSearchDescription)
+        : false) ||
+      (item.itemBrand
+        ? item.itemBrand.toLowerCase().includes(lowerSearchDescription)
+        : false) ||
+      (item.itemDate
+        ? item.itemDate.toLowerCase().includes(lowerSearchDescription)
+        : false) ||
+      (item.itemTime
+        ? item.itemTime.toLowerCase().includes(lowerSearchDescription)
+        : false);
     const matchesColor =
       colorFilter === "Colors" || item.itemColor === colorFilter;
     const matchesType =
@@ -50,7 +59,7 @@ const ItemsList = () => {
       locationFilter === "Locations" || item.itemLocation === locationFilter;
     const matchesStatus =
       statusFilter === "All Statuses" || item.itemStatus === statusFilter;
-    const submisstionStatus = item.submissionStatus === "approved";
+    const submissionStatus = item.submissionStatus === "approved";
     return (
       matchesName &&
       matchesDescription &&
@@ -58,7 +67,7 @@ const ItemsList = () => {
       matchesType &&
       matchesLocation &&
       matchesStatus &&
-      submisstionStatus
+      submissionStatus
     );
   });
 
@@ -112,11 +121,11 @@ const ItemsList = () => {
             className="form-select"
             value={colorFilter}
             onChange={(e) => setColorFilter(e.target.value)}
-            aria-label="Filter by category"
+            aria-label="Filter by color"
           >
-            {colors.map((colors) => (
-              <option key={colors} value={colors}>
-                {colors}
+            {colors.map((color) => (
+              <option key={color} value={color}>
+                {color}
               </option>
             ))}
           </select>
@@ -126,26 +135,25 @@ const ItemsList = () => {
             className="form-select"
             value={locationFilter}
             onChange={(e) => setLocationFilter(e.target.value)}
-            aria-label="Filter by category"
+            aria-label="Filter by location"
           >
-            {locations.map((locations) => (
-              <option key={locations} value={locations}>
-                {locations}
+            {locations.map((location) => (
+              <option key={location} value={location}>
+                {location}
               </option>
             ))}
           </select>
         </Col>
-
         <Col className="mb-4">
           <select
             className="form-select"
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            aria-label="Filter by category"
+            aria-label="Filter by type"
           >
-            {types.map((types) => (
-              <option key={types} value={types}>
-                {types}
+            {types.map((type) => (
+              <option key={type} value={type}>
+                {type}
               </option>
             ))}
           </select>
@@ -155,32 +163,28 @@ const ItemsList = () => {
         <Col md={6}>
           <div className="btn-group mb-6" role="group">
             <button
-              value={"lost"}
-              onClick={(e) => setStatusFilter(e.target.value)}
+              onClick={() => setStatusFilter("lost")}
               type="button"
               className="btn btn-outline-secondary"
             >
               Lost Items
             </button>
             <button
-              value={"found"}
-              onClick={(e) => setStatusFilter(e.target.value)}
+              onClick={() => setStatusFilter("found")}
               type="button"
               className="btn btn-outline-secondary"
             >
               Found Items
             </button>
             <button
-              value={"recovered"}
-              onClick={(e) => setStatusFilter(e.target.value)}
+              onClick={() => setStatusFilter("recovered")}
               type="button"
               className="btn btn-outline-secondary"
             >
               Recovered Items
             </button>
             <button
-              value={"All Statuses"}
-              onClick={(e) => setStatusFilter(e.target.value)}
+              onClick={() => setStatusFilter("All Statuses")}
               type="button"
               className="btn btn-outline-secondary ms-2"
             >
@@ -190,80 +194,78 @@ const ItemsList = () => {
         </Col>
       </Row>
       <div className="list-group">
-        {currentEntries.map((item, index) => (
-          <motion.div
-            key={item.id}
-            className="list-group-item d-flex align-items-start mb-3 bg-light"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.1 }}
-          >
-            <img
-              src={item.itemImage || "../images/noItem.png"}
-              alt="Item"
-              className="me-3 img-with-border"
-              style={{
-                width: "100px",
-                height: "100px",
-                objectFit: "cover",
-                cursor: "pointer",
-              }}
-              onClick={() => handleItemClick(item.id)}
-            />
-            <div
-              className="flex-grow-1"
-              style={{ cursor: "pointer" }}
-              onClick={() => handleItemClick(item.id)}
+        {currentEntries.length === 0 ? (
+          <p className="text-center">No items match your search criteria.</p>
+        ) : (
+          currentEntries.map((item, index) => (
+            <motion.div
+              key={item.id}
+              className="list-group-item d-flex align-items-start mb-3 bg-light"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.1 }}
             >
-              <h5>{item.itemName}</h5>
-              <p>Item Type: {item.itemType}</p>
-              <p>Item Color: {item.itemColor}</p>
-            </div>
-            <div className="text-end">
-              <h5
-                className={
-                  item.itemStatus === "recovered"
-                    ? "text-success"
-                    : "text-danger"
-                }
+              <img
+                src={item.itemImage || "../images/noItem.png"}
+                alt="Item"
+                className="me-3 img-with-border"
+                style={{
+                  width: "100px",
+                  height: "100px",
+                  objectFit: "cover",
+                  cursor: "pointer",
+                }}
+                onClick={() => handleItemClick(item.id)}
+              />
+              <div
+                className="flex-grow-1"
+                style={{ cursor: "pointer" }}
+                onClick={() => handleItemClick(item.id)}
               >
-                {item.itemStatus}:{" "}
-                {formatDate(`${item.itemDate} ${item.itemTime}`)}
-              </h5>
-              <p>Location: {item.itemLocation}</p>
-            </div>
-          </motion.div>
-        ))}
+                <h5>{item.itemName ?? "Unnamed Item"}</h5>
+                <p>Item Type: {item.itemType ?? "Unknown Type"}</p>
+                <p>Item Color: {item.itemColor ?? "Unknown Color"}</p>
+              </div>
+              <div className="text-end">
+                <h5
+                  className={
+                    item.itemStatus === "recovered"
+                      ? "text-success"
+                      : "text-danger"
+                  }
+                >
+                  {item.itemStatus ?? "Unknown Status"}:{" "}
+                  {formatDate(`${item.itemDate ?? ""} ${item.itemTime ?? ""}`)}
+                </h5>
+                <p>Location: {item.itemLocation ?? "Unknown Location"}</p>
+              </div>
+            </motion.div>
+          ))
+        )}
       </div>
 
       {/* Pagination */}
       <nav aria-label="Page navigation">
         <ul className="pagination justify-content-center mt-3">
           <li className={`page-item ${currentPage === 1 ? "disabled" : ""}`}>
-            <a
+            <button
               className="page-link"
-              onClick={(e) => {
-                e.preventDefault();
-                handlePageChange(currentPage - 1);
-              }}
+              onClick={() => handlePageChange(currentPage - 1)}
             >
               Previous
-            </a>
+            </button>
           </li>
           {pageNumbers.map((number) => (
             <li
               key={number}
               className={`page-item ${currentPage === number ? "active" : ""}`}
             >
-              <a
+              <button
                 className="page-link"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handlePageChange(number);
-                }}
+                onClick={() => handlePageChange(number)}
               >
                 {number}
-              </a>
+              </button>
             </li>
           ))}
           <li
@@ -271,15 +273,12 @@ const ItemsList = () => {
               currentPage === totalPages ? "disabled" : ""
             }`}
           >
-            <a
+            <button
               className="page-link"
-              onClick={(e) => {
-                e.preventDefault();
-                handlePageChange(currentPage + 1);
-              }}
+              onClick={() => handlePageChange(currentPage + 1)}
             >
               Next
-            </a>
+            </button>
           </li>
         </ul>
       </nav>
