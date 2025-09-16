@@ -9,18 +9,18 @@ const Home = () => {
     visible: { opacity: 1, y: 0, transition: { duration: 0.8 } },
   };
   const navigate = useNavigate();
-  const info = () => {
-    navigate("/info");
+  const signUp = () => {
+    navigate("/sign-up");
   };
-  const jobsToApply = () => {
-    navigate("/jobs-to-apply");
+  const database = () => {
+    navigate("/database");
   };
-  const createJobs = () => {
-    navigate("/create-jobs");
+  const lostItemSubmission = () => {
+    navigate("/lost-item-submission");
   };
   const buttonActions = {
-    jobsToApply: jobsToApply,
-    createJobs: createJobs,
+    database: database,
+    lostItemSubmission: lostItemSubmission,
   };
   return (
     <div className="main-content">
@@ -38,8 +38,8 @@ const Home = () => {
           <p className="lead mb-4">
             Finding Your Lost Items At Creekside Highschool
           </p>
-          <Button variant="light" size="lg" onClick={info}>
-            Learn More➔
+          <Button variant="light" size="lg" onClick={signUp}>
+            Sign Up➔
           </Button>
         </Container>
       </motion.section>
@@ -53,13 +53,13 @@ const Home = () => {
                 title: "Lost And Found Database",
                 desc: "TEMP",
                 img: "../images/temp.jpg",
-                button: "TEMP",
+                button: "database",
               },
               {
                 title: "Submit Item",
                 desc: "TEMP",
                 img: "../images/temp.jpg",
-                button: "TEMP",
+                button: "lostItemSubmission",
               },
             ].map((box, index) => (
               <Col md={5} key={index} className="mb-4">

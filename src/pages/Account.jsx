@@ -3,14 +3,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import { useNavigate } from "react-router-dom";
 import { getAuth, doc, getDoc, onAuthStateChanged, db } from "../firebase.js";
 import { useEffect, useState } from "react";
-import {
-  Container,
-  Row,
-  Col,
-  Card,
-  Button,
-  Spinner,
-} from "react-bootstrap";
+import { Container, Row, Col, Card, Button, Spinner } from "react-bootstrap";
 import { listenToItems } from "../utils/database";
 import { formatDate } from "../utils/formatDate";
 import "bootstrap/dist/css/bootstrap.min.css";
@@ -148,7 +141,7 @@ function Account() {
             </Col>
           </Row>
 
-          <Row xs={1} md={2} lg={3} className="g-4">
+          <Row xs={1} md={2} lg={3} className="g-4 justify-content-center">
             <Col>
               <motion.div
                 variants={cardVariants}
@@ -191,7 +184,6 @@ function Account() {
                 </Card>
               </motion.div>
             </Col>
-
             <Col>
               <motion.div
                 variants={cardVariants}
@@ -213,31 +205,28 @@ function Account() {
                 </Card>
               </motion.div>
             </Col>
-
             {isAdmin && (
-              <>
-                <Col className="text-center">
-                  <motion.div
-                    variants={cardVariants}
-                    initial="hidden"
-                    animate="visible"
-                  >
-                    <Card className="h-100">
-                      <Card.Body>
-                        <Card.Title>Admin Dashboard</Card.Title>
-                        <Card.Text>TEMP</Card.Text>
-                        <Button
-                          variant="danger"
-                          onClick={() => navigate("/admin")}
-                          className="w-100"
-                        >
-                          Admin
-                        </Button>
-                      </Card.Body>
-                    </Card>
-                  </motion.div>
-                </Col>
-              </>
+              <Col>
+                <motion.div
+                  variants={cardVariants}
+                  initial="hidden"
+                  animate="visible"
+                >
+                  <Card className="h-100">
+                    <Card.Body>
+                      <Card.Title>Admin Dashboard</Card.Title>
+                      <Card.Text>TEMP</Card.Text>
+                      <Button
+                        variant="danger"
+                        onClick={() => navigate("/admin")}
+                        className="w-100"
+                      >
+                        Admin
+                      </Button>
+                    </Card.Body>
+                  </Card>
+                </motion.div>
+              </Col>
             )}
           </Row>
           <br></br>

@@ -29,7 +29,7 @@ export const mail = async (message, receiverId, itemId) => {
     return { success: false, message: "Failed to send message." };
   }
 };
-//makes a receipt of the message you sent to an itme
+//makes a receipt of the message you sent to an item
 export const receipt = async (message, receiverId, itemId, itemName) => {
   try{
     const user = auth.currentUser;

@@ -115,20 +115,6 @@ useEffect(() => {
                   </ul>
                 </li>
                 <li className="nav-item">
-                  <Link to="/users-items" style={{ textDecoration: "none" }}>
-                    <motion.div
-                      className="nav-link"
-                      role="button"
-                      initial={{ y: -100 }}
-                      animate={{ y: 0 }}
-                      whileHover={{ scale: 1.1 }}
-                      whileTap={{ scale: 0.9 }}
-                    >
-                      Your Items
-                    </motion.div>
-                  </Link>
-                </li>
-                <li className="nav-item">
                   <Link to="/help" style={{ textDecoration: "none" }}>
                     <motion.div
                       className="nav-link"
@@ -295,13 +281,13 @@ useEffect(() => {
                 </Link>
               </li>
               <li className="nav-item">
-                <Link to="/users-items" style={{ textDecoration: "none" }}>
+                <Link to="/notification" style={{ textDecoration: "none" }}>
                   <div
                     className="nav-link"
                     role="button"
                     data-bs-dismiss="offcanvas"
                   >
-                    Your Items
+                   Notifications
                   </div>
                 </Link>
               </li>

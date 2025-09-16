@@ -56,7 +56,7 @@ function Footnote() {
                   Developed By Brandon M, Nathan T, Zichen X
                 </p>
                 <p>
-                  V 1.0.0
+                  V 1.2.1
                 </p>
               </Col>
             </Row>
