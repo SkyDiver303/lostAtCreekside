@@ -240,7 +240,7 @@ function LostItemSubmission() {
             <Col md={6}>
               <Form.Group className="mb-3" controlId="itemImage">
                 <Form.Label>
-                  Item Image (this does not work yet, update soon!!!)
+                  Item Image   <span style={{ color: "blue" }}>*</span>
                 </Form.Label>
                 <Form.Control
                   type="file"

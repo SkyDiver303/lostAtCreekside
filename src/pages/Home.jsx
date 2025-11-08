@@ -3,6 +3,10 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import { Container, Row, Col, Button } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import { BiAbacus } from "react-icons/bi";
+import { MdAccountCircle } from "react-icons/md";
+import { SiGoogleforms } from "react-icons/si";
+import { IoMdNotificationsOutline } from "react-icons/io";
+import { FaCheckCircle } from "react-icons/fa";
 const Home = () => {
   const fadeIn = {
     hidden: { opacity: 0, y: 50 },
@@ -51,14 +55,12 @@ const Home = () => {
             {[
               {
                 title: "Lost And Found Database",
-                desc: "TEMP",
-                img: "../images/temp.jpg",
+                img: "../images/databasebla.png",
                 button: "database",
               },
               {
                 title: "Submit Item",
-                desc: "TEMP",
-                img: "../images/temp.jpg",
+                img: "../images/lostimgbla.png",
                 button: "lostItemSubmission",
               },
             ].map((box, index) => (
@@ -82,7 +84,6 @@ const Home = () => {
                 >
                   <div className="box-overlay">
                     <h4 className="text-white">{box.title}</h4>
-                    <p className="text-white mb-3">{box.desc}</p>
                     <button
                       className="btn btn-outline-light"
                       onClick={() => buttonActions[box.button]()}
@@ -114,19 +115,19 @@ const Home = () => {
               {
                 name: "Sergio Perez",
                 role: "Administrator ",
-                quote: "TEMP",
+                quote: "This has helped plenty of students find their lost items!",
                 img: "../images/perezbla.jpg",
               },
               {
                 name: "Colten Herta",
                 role: "Student",
-                quote: "TEMP",
+                quote: "Without this I would have never found my lost backpack!",
                 img: "../images/coltenbla.jpg",
               },
               {
                 name: "Oliver Neiman",
                 role: "Student",
-                quote: "TEMP",
+                quote: "This saved me from losing my laptop forever!",
                 img: "../images/oliverbla.jpg",
               },
             ].map((story, index) => (
@@ -170,10 +171,10 @@ const Home = () => {
                 variants={fadeIn}
               >
                 <div className="step-circle bg-danger text-white d-flex align-items-center justify-content-center">
-                  <BiAbacus size={40} />
+                  <MdAccountCircle size={40} />
                 </div>
-                <h4>TEMP</h4>
-                <p>TEMP</p>
+                <h4>Sign Up</h4>
+                <p>Sign up to the website</p>
               </motion.div>
               <motion.div
                 className="line my-4"
@@ -192,10 +193,10 @@ const Home = () => {
                 variants={fadeIn}
               >
                 <div className="step-circle bg-danger text-white d-flex align-items-center justify-content-center">
-                  <BiAbacus size={40} />
+                  <SiGoogleforms size={40}/>
                 </div>
-                <h4>TEMP</h4>
-                <p>TEMP</p>
+                <h4>Submission</h4>
+                <p>Submit your lost item</p>
               </motion.div>
               <motion.div
                 className="line my-4"
@@ -214,10 +215,10 @@ const Home = () => {
                 variants={fadeIn}
               >
                 <div className="step-circle bg-danger text-white d-flex align-items-center justify-content-center">
-                  <BiAbacus size={40} />
+                  <IoMdNotificationsOutline size={40}/>
                 </div>
-                <h4>TEMP</h4>
-                <p>TEMP</p>
+                <h4>Wait</h4>
+                <p>Wait for someone to find it</p>
               </motion.div>
               <motion.div
                 className="line my-4"
@@ -236,10 +237,10 @@ const Home = () => {
                 variants={fadeIn}
               >
                 <div className="step-circle bg-danger text-white d-flex align-items-center justify-content-center">
-                  <BiAbacus size={40} />
+                  <FaCheckCircle size={40} />
                 </div>
-                <h4>TEMP</h4>
-                <p>TEMP</p>
+                <h4>Results</h4>
+                <p>Get your item back</p>
               </motion.div>
             </Col>
           </Row>
@@ -255,19 +256,19 @@ const Home = () => {
         variants={fadeIn}
       >
         <Container>
-          <h2 className="mb-5">Lost At Creekside Satistics</h2>
+          <h2 className="mb-5">Our Impact</h2>
           <Row>
             <Col md={4}>
-              <h4>TEMP</h4>
-              <p>TEMP</p>
+              <h4>500+</h4>
+              <p>Objects Found</p>
             </Col>
             <Col md={4}>
-              <h4>TEMP</h4>
-              <p>TEMP</p>
+              <h4>1000+</h4>
+              <p>Objects Submitted</p>
             </Col>
             <Col md={4}>
-              <h4>TEMP</h4>
-              <p>TEMP</p>
+              <h4>670+</h4>
+              <p>Studets Registered</p>
             </Col>
           </Row>
         </Container>

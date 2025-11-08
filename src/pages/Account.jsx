@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Container, Row, Col, Card, Button, Spinner } from "react-bootstrap";
 import { listenToItems } from "../utils/database";
 import { formatDate } from "../utils/formatDate";
-import "bootstrap/dist/css/bootstrap.min.css";
+
 
 function Account() {
   const navigate = useNavigate();
@@ -151,7 +151,7 @@ function Account() {
                 <Card className="h-100">
                   <Card.Body>
                     <Card.Title>Report Lost Item</Card.Title>
-                    <Card.Text>TEMP</Card.Text>
+                    <Card.Text>Submit your lost items</Card.Text>
                     <Button
                       variant="primary"
                       onClick={() => navigate("/lost-item-submission")}
@@ -172,7 +172,7 @@ function Account() {
                 <Card className="h-100">
                   <Card.Body>
                     <Card.Title>Report Found Item</Card.Title>
-                    <Card.Text>Temp</Card.Text>
+                    <Card.Text>Submit an found item you found</Card.Text>
                     <Button
                       variant="primary"
                       onClick={() => navigate("/found-item-submission")}
@@ -193,7 +193,7 @@ function Account() {
                 <Card className="h-100">
                   <Card.Body>
                     <Card.Title>Browse Found Items</Card.Title>
-                    <Card.Text>Temp</Card.Text>
+                    <Card.Text>Look for other peoples lost items</Card.Text>
                     <Button
                       variant="primary"
                       onClick={() => navigate("/database")}
@@ -215,7 +215,7 @@ function Account() {
                   <Card className="h-100">
                     <Card.Body>
                       <Card.Title>Admin Dashboard</Card.Title>
-                      <Card.Text>TEMP</Card.Text>
+                      <Card.Text>Approve of new lost items</Card.Text>
                       <Button
                         variant="danger"
                         onClick={() => navigate("/admin")}
