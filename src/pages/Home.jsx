@@ -268,7 +268,7 @@ const Home = () => {
             </Col>
             <Col md={4}>
               <h4>670+</h4>
-              <p>Studets Registered</p>
+              <p>Students Registered</p>
             </Col>
           </Row>
         </Container>
