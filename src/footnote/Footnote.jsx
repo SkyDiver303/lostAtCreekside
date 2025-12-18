@@ -68,4 +68,5 @@ function Footnote() {
   );
 }
 
+
 export default Footnote;

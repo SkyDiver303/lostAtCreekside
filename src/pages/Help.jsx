@@ -330,6 +330,7 @@ function Help() {
       </motion.section>
     </>
   );
+  
 }
 
 export default Help;
