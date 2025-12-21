@@ -214,11 +214,11 @@ const Home = () => {
                     style={{
                       width: "120px",
                       height: "120px",
-                      border: "4px solid #D40000",
+                      border: "4px solid #a30f0f",
                       zIndex: 2,
                     }}
                   >
-                    <MdAccountCircle size={60} color="#D40000" />
+                    <MdAccountCircle size={60} color="#a30f0f" />
                   </div>
                   <div className="ms-4">
                     <h4 className="mb-1">1. Sign Up</h4>
@@ -245,11 +245,11 @@ const Home = () => {
                     style={{
                       width: "120px",
                       height: "120px",
-                      border: "4px solid #D40000",
+                      border: "4px solid #a30f0f",
                       zIndex: 2,
                     }}
                   >
-                    <SiGoogleforms size={60} color="#D40000" />
+                    <SiGoogleforms size={60} color="#a30f0f" />
                   </div>
                   <div className="ms-4">
                     <h4 className="mb-1">2. Submission</h4>
@@ -277,11 +277,11 @@ const Home = () => {
                     style={{
                       width: "120px",
                       height: "120px",
-                      border: "4px solid #D40000",
+                      border: "4px solid #a30f0f",
                       zIndex: 2,
                     }}
                   >
-                    <IoMdNotificationsOutline size={60} color="#D40000" />
+                    <IoMdNotificationsOutline size={60} color="#a30f0f" />
                   </div>
                   <div className="ms-4">
                     <h4 className="mb-1">3. Wait for Match</h4>
@@ -310,11 +310,11 @@ const Home = () => {
                     style={{
                       width: "120px",
                       height: "120px",
-                      border: "4px solid #D40000",
+                      border: "4px solid #a30f0f",
                       zIndex: 2,
                     }}
                   >
-                    <FaCheckCircle size={60} color="#D40000" />
+                    <FaCheckCircle size={60} color="#a30f0f" />
                   </div>
                   <div className="ms-4">
                     <h4 className="mb-1">4. Retrieve</h4>
@@ -382,7 +382,7 @@ const Home = () => {
                     alt={story.name}
                     className="story-img mb-3"
                   />
-                  <h6 style={{ color: "#D40000" }}>{story.name}</h6>
+                  <h6 style={{ color: "#a30f0f" }}>{story.name}</h6>
                   <p className="text-muted">{story.role}</p>
                   <p>"{story.quote}"</p>
                 </motion.div>
