@@ -4,7 +4,6 @@ import Account from "./pages/Account.jsx";
 import Database from "./pages/Database.jsx";
 import FoundItemSubmission from "./pages/FoundItemSubmission.jsx";
 import Help from "./pages/Help.jsx";
-import Judge from "./pages/Judge.jsx";
 import LostItemSubmission from "./pages/LostItemSubmission.jsx";
 import Notification from "./pages/Notification.jsx";
 import UsersItem from "./pages/UsersItem.jsx";
@@ -33,7 +32,6 @@ function App() {
           <Route path="/sign-up" element={<SignUp />} />
           <Route path="/unauthorized" element={<Unauthorized />} />
           <Route path="/help" element={<Help />} />
-          <Route path="/judge" element={<Judge />} />
           <Route element={<ProtectedRoute />}>
             {/* Protected routes go here */}
             <Route path="/account" element={<Account />} />
