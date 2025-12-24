@@ -1,5 +1,4 @@
 const colors = [
-  "Colors",
   "Black",
   "Blue",
   "Brown/Tan",
@@ -19,7 +18,6 @@ const colors = [
 ];
 
 const types = [
-  "Item Types",
   "Accessories",
   "Backpacks",
   "Books",
@@ -37,7 +35,6 @@ const types = [
 ];
 
 const locations = [
-  "Locations",
   "100 Hallways",
   "200 Hallways",
   "300 Hallways",

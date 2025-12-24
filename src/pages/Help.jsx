@@ -1,336 +1,267 @@
 import "bootstrap/dist/css/bootstrap.min.css";
 import { motion } from "framer-motion";
+import { FaQuestionCircle, FaTools, FaCode, FaUsers, FaBullhorn, FaCheckCircle } from "react-icons/fa";
 
 function Help() {
   return (
     <>
       <motion.section
-        initial={{ opacity: 0, y: 50 }}
+        initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
+        transition={{ duration: 0.6 }}
+        className="py-5 bg-light"
       >
-        <div className="container mt-3" id="info">
-          <h1 style={{ textAlign: "center" }}>Welcome To Lost At Creekside</h1>
-          <br></br>
-          <h2 style={{ textAlign: "center" }}>Website Information</h2>
-          <div className="card mb-4">
-            <div className="card-body">
-              <h3>What Is This Website?</h3>
-              <p>
-                This website is designed to help Creekside High School students
-                find their lost items or report found items. Users can create an
-                account, report lost or found items, and search through the
-                databasae to find items that other people lost or found.
-              </p>
-              <h3>To Report A Lost Item</h3>
-              <p>
-                To report a lost item, first create an account and sign in.
-                Then, navigate to the "Report Lost Item" page. Fill in the
-                required information about the lost item, including a
-                description, date, and location where it was lost. Once
-                submitted, the item will need to be approved by the admin. After
-                so it will be added to the database for others to see.
-              </p>
-              <h3>To Report A Found Item</h3>
-              <p>
-                To report a found item, first create an account and sign in.
-                Then, navigate to the "Report Found Item" page. Fill in the
-                required information about the found item, including a
-                description, date, and location where it was found. Once
-                submitted, the item will need to be approved by the admin. After
-                so it will be added to the database for others to see.
-              </p>
-              <h3>What Do Admins Do?</h3>
-              <p>
-                Admins are responsible for managing the website and ensuring
-                that all reported items are legitimate. They review reported
-                lost and found items and approve or reject them based on the
-                provided information. Admins also have the ability to remove
-                items from the database if necessary.
-              </p>
-            </div>
+        <div className="container">
+          <div className="text-center mb-5">
+            <h1 className="display-4 fw-bold text-primary">Lost At Creekside</h1>
+            <p className="lead text-muted mt-3">
+              A dedicated platform for Creekside High School students to report lost items, claim found items, and reunite belongings quickly.
+            </p>
           </div>
 
-          <h2 style={{ textAlign: "center" }}>Common Questions</h2>
-          <div className="card mb-4">
-            <div className="card-body">
-              <h3>Frequently Asked Questions:</h3>
+          {/* Website Information Section */}
+          <section className="mb-5">
+            <h2 className="text-center mb-4 text-primary">
+              <FaBullhorn className="me-2" />
+              How It Works
+            </h2>
+            <div className="row g-4">
+              <div className="col-md-6">
+                <div className="card h-100 shadow-sm border-0">
+                  <div className="card-body">
+                    <h4 className="card-title text-success">
+                      <FaCheckCircle className="me-2" />Report a Lost Item
+                    </h4>
+                    <ol className="list-group list-group-numbered">
+                      <li>Create an account and sign in.</li>
+                      <li>Go to “Report Lost Item” in the navigation menu.</li>
+                      <li>Provide a detailed description, date lost, location, and optional photo.</li>
+                      <li>Submit – your report will be reviewed by an admin.</li>
+                      <li>Once approved, it appears in the public Lost Items database.</li>
+                    </ol>
+                  </div>
+                </div>
+              </div>
 
-              <div class="accordion accordion-flush" id="accordionFlushExample">
-                <div class="accordion-item">
-                  <h2 class="accordion-header">
-                    <button
-                      className="accordion-button collapsed"
-                      type="button"
-                      data-bs-toggle="collapse"
-                      data-bs-target="#flush-collapseOne"
-                      aria-expanded="false"
-                      aria-controls="flush-collapseOne"
-                      style={{ fontWeight: "bold" }}
-                    >
-                      How do I create an account?
-                    </button>
-                  </h2>
-                  <div
-                    id="flush-collapseOne"
-                    className="accordion-collapse collapse"
-                    data-bs-parent="#accordionFlushExample"
-                  >
-                    <div class="accordion-body">
-                      To create an account, click on the "Sign Up" button
-                      located at the top right corner of the navbar. Fill in the
-                      required information, including your name, email address,
-                      and a secure password. Once you have completed the form,
-                      click on the "Create Account" button to register.
-                    </div>
+              <div className="col-md-6">
+                <div className="card h-100 shadow-sm border-0">
+                  <div className="card-body">
+                    <h4 className="card-title text-info">
+                      <FaCheckCircle className="me-2" />Report a Found Item
+                    </h4>
+                    <ol className="list-group list-group-numbered">
+                      <li>Create an account and sign in.</li>
+                      <li>Go to “Report Found Item” in the navigation menu.</li>
+                      <li>Provide a detailed description, date found, location, and optional photo.</li>
+                      <li>Submit – your report will be reviewed by an admin.</li>
+                      <li>Once approved, it appears in the public Found Items database.</li>
+                    </ol>
                   </div>
                 </div>
-                <div class="accordion-item">
-                  <h2 class="accordion-header">
-                    <button
-                      className="accordion-button collapsed"
-                      type="button"
-                      data-bs-toggle="collapse"
-                      data-bs-target="#flush-collapseTwo"
-                      aria-expanded="false"
-                      aria-controls="flush-collapseTwo"
-                      style={{ fontWeight: "bold" }}
-                    >
-                      How will I know if my lost item is found?
-                    </button>
-                  </h2>
-                  <div
-                    id="flush-collapseTwo"
-                    className="accordion-collapse collapse"
-                    data-bs-parent="#accordionFlushExample"
-                  >
-                    <div class="accordion-body">
-                      When you report a lost item you will be notified via
-                      either the notification or email when someone messages you
-                      about an item that matches up with your lost item. In
-                      addition you can look through the found items list to see
-                      if any of the items matches your item. Furthermore we have
-                      systems in place where we can match lost and found items
-                      and you will be notified if we found a possible item.
-                    </div>
-                  </div>
-                </div>
-                <div className="accordion-item">
-                  <h2 className="accordion-header">
-                    <button
-                      className="accordion-button collapsed"
-                      type="button"
-                      data-bs-toggle="collapse"
-                      data-bs-target="#flush-collapseThree"
-                      aria-expanded="false"
-                      aria-controls="flush-collapseThree"
-                      style={{ fontWeight: "bold" }}
-                    >
-                      How do I contact someone who found my item?
-                    </button>
-                  </h2>
-                  <div
-                    id="flush-collapseThree"
-                    className="accordion-collapse collapse"
-                    data-bs-parent="#accordionFlushExample"
-                  >
-                    <div className="accordion-body">
-                      To contact someone go to the database, find an item and
-                      click on it to view the details. You will find a "Contact"
-                      button that allows you to send a message to the person
-                      either through the website or via email.
-                    </div>
-                  </div>
-                </div>
-                <div className="accordion-item">
-                  <h2 className="accordion-header">
-                    <button
-                      className="accordion-button collapsed"
-                      type="button"
-                      data-bs-toggle="collapse"
-                      data-bs-target="#flush-collapseFour"
-                      aria-expanded="false"
-                      aria-controls="flush-collapseFour"
-                      style={{ fontWeight: "bold" }}
-                    >
-                      How do I know if my item has been approved by an admin?
-                    </button>
-                  </h2>
-                  <div
-                    id="flush-collapseFour"
-                    className="accordion-collapse collapse"
-                    data-bs-parent="#accordionFlushExample"
-                  >
-                    <div className="accordion-body">
-                      Once you submit a lost or found item, it will be reviewed
-                      by an admin. You will receive a notification once your
-                      item has been approved and is now visible in the database
-                      for others to see.
-                    </div>
-                  </div>
-                </div>
-                <div className="accordion-item">
-                  <h2 className="accordion-header">
-                    <button
-                      className="accordion-button collapsed"
-                      type="button"
-                      data-bs-toggle="collapse"
-                      data-bs-target="#flush-collapseFive"
-                      aria-expanded="false"
-                      aria-controls="flush-collapseFive"
-                      style={{ fontWeight: "bold" }}
-                    >
-                      Why should I use this website?
-                    </button>
-                  </h2>
-                  <div
-                    id="flush-collapseFive"
-                    className="accordion-collapse collapse"
-                    data-bs-parent="#accordionFlushExample"
-                  >
-                    <div className="accordion-body">
-                      This website provides a centralized platform for Creekside
-                      High School students to report and find lost items. By
-                      using this website, you increase the chances of recovering
-                      your lost belongings and help others do the same. The
-                      website is user-friendly, secure, and specifically
-                      tailored to the needs of the Creekside High School
-                      community.
-                    </div>
+              </div>
+
+              <div className="col-12">
+                <div className="card shadow-sm border-0">
+                  <div className="card-body">
+                    <h4 className="card-title text-warning">
+                      <FaTools className="me-2" />What Do Admins Do?
+                    </h4>
+                    <p>
+                      Administrators ensure the integrity of all listings. They review every submitted lost or found item, approve legitimate reports, and reject inappropriate ones. Admins can also remove outdated or resolved items from the database.
+                    </p>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
-          <motion.section
-            initial={{ opacity: 0, y: 50 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            <div class="container mt-3">
-              <h2 style={{ textAlign: "center" }}>Judge Info</h2>
+          </section>
 
-              <div class="card mb-4">
-                <div class="card-body">
-                  <div className="bg-gray-50 rounded-lg p-6">
-                    <h3 className="text-2xl font-semibold text-gray-700 mb-4">
-                      Project Overview
-                    </h3>
-                    <p className="text-gray-600 mb-4">
-                      Lost At Creekside is a web-based application that enables
-                      students at Creekside High School to report and find lost
-                      and found items. Users can create accounts, report their
-                      lost or found items, and then instantly search the found
-                      item database. Submissions are reviewed and moderated by
-                      administrators for listing integrity. It has dynamic,
-                      user-friendly platform designed to streamline the lost and
-                      found process within the school community.
-                    </p>
-                    <p className="text-gray-600 mb-4">
-                      Accessible on any device—computers, laptops, smartphones,
-                      tablets, and more—it empowers students to efficiently
-                      manage lost and found items from anywhere at any time.
-                      Students can easily report lost or found items, search the
-                      database, and contact others regarding their belongings
-                      with an intuitive responsive interface.
-                    </p>
+          {/* FAQ Section */}
+          <section className="mb-5">
+            <h2 className="text-center mb-4 text-primary">
+              <FaQuestionCircle className="me-2" />
+              Frequently Asked Questions
+            </h2>
+            <div className="accordion shadow-sm" id="faqAccordion">
+              <div className="accordion-item">
+                <h2 className="accordion-header">
+                  <button
+                    className="accordion-button fw-bold"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#faq1"
+                  >
+                    How do I create an account?
+                  </button>
+                </h2>
+                <div id="faq1" className="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                  <div className="accordion-body">
+                    Click the “Sign Up” button in the top-right corner of the navigation bar. Fill in your name, school email address, and a secure password, then click “Create Account”.
                   </div>
-                  <div className="bg-gray-50 rounded-lg p-6 mb-6">
-                    <h3 className="text-2xl font-semibold text-gray-700 mb-4">
-                      Administrator Information
-                    </h3>
-                    <div>
-                      The Admin portal allows authorized administrators to
-                      review and approve all items.
-                    </div>
-                    <div>The Admin login details are as follows:</div>
+                </div>
+              </div>
 
-                    <ul className="list-disc list-inside text-gray-600 mb-4">
-                      <li>
-                        Email:{" "}
-                        <code className="bg-gray-200 px-1 rounded">
-                          admin@gmail.com
-                        </code>
-                      </li>
-                      <li>
-                        Password:{" "}
-                        <code className="bg-gray-200 px-1 rounded">
-                          admin12345
-                        </code>
-                      </li>
+              <div className="accordion-item">
+                <h2 className="accordion-header">
+                  <button
+                    className="accordion-button collapsed fw-bold"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#faq2"
+                  >
+                    How will I know if my lost item has been found?
+                  </button>
+                </h2>
+                <div id="faq2" className="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                  <div className="accordion-body">
+                    <ul>
+                      <li>You’ll receive a notification and/or email when someone messages you about a matching found item.</li>
+                      <li>You can manually browse the Found Items list at any time.</li>
+                      <li>Our system automatically suggests possible matches and notifies you if a strong match is detected.</li>
                     </ul>
                   </div>
-                  <div>
-                    <h3>My Website Coding and Development Code </h3>
-                    <div>
-                      Access The Complete Source Code And Project File:{" "}
-                      <a href="https://drive.google.com/drive/folders/19kqiKh1UxcPuuNOmMjKMrdwsnwwcsD-E?dmr=1&ec=wgc-drive-globalnav-goto">
-                        View Source Code
-                      </a>
-                    </div>
-                    <br></br>
+                </div>
+              </div>
+
+              <div className="accordion-item">
+                <h2 className="accordion-header">
+                  <button
+                    className="accordion-button collapsed fw-bold"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#faq3"
+                  >
+                    How do I contact the person who found my item?
+                  </button>
+                </h2>
+                <div id="faq3" className="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                  <div className="accordion-body">
+                    Browse the database, click on an item that matches yours, and use the “Contact” button on the item detail page. This sends a message through the website or directly via email.
                   </div>
-                  <div>
-                    <h3>Learn More About My Website:</h3>
-                    <p>
-                      Information relating to how my website works, how to
-                      navigate it, its impacts, questions and citations
-                    </p>
+                </div>
+              </div>
+
+              <div className="accordion-item">
+                <h2 className="accordion-header">
+                  <button
+                    className="accordion-button collapsed fw-bold"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#faq4"
+                  >
+                    How do I know if my submitted item has been approved?
+                  </button>
+                </h2>
+                <div id="faq4" className="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                  <div className="accordion-body">
+                    You will receive a notification (and email) once an admin reviews and approves your submission. Approved items will then be visible in the public database.
+                  </div>
+                </div>
+              </div>
+
+              <div className="accordion-item">
+                <h2 className="accordion-header">
+                  <button
+                    className="accordion-button collapsed fw-bold"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#faq5"
+                  >
+                    Why should I use Lost At Creekside?
+                  </button>
+                </h2>
+                <div id="faq5" className="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                  <div className="accordion-body">
+                    This platform is built specifically for Creekside High School students. It’s secure, easy to use, fully responsive on any device, and centralizes all lost & found activity—greatly increasing the chance of recovering your belongings while helping others do the same.
                   </div>
                 </div>
               </div>
             </div>
-          </motion.section>
+          </section>
 
-          <h2 style={{ textAlign: "center" }}>Website Citations</h2>
-          <div className="card mb-4">
-            <div className="card-body">
-              <p>The libraries I have used to make my website possible.</p>
-              <h3>Citations:</h3>
-              <ul>
-                <li>
-                  <a href="https://firebase.google.com/">Firebase</a>: Provided
-                  the backend and database hosting for the website.
-                </li>
-                <li>
-                  <a href="https://motion.dev/">Framer Motion</a>: Provided
-                  smooth animations throughout my website, adding improvements
-                  to the user experience.
-                </li>
-                <li>
-                  <a href="https://react.dev/">React</a>: Provides the frontend
-                  of my website, making the website more interactive and better
-                  usability.
-                </li>
-                <li>
-                  <a href="https://getbootstrap.com/">Bootstrap</a>: Provides
-                  responsive designs and reactive websites.
-                </li>
-                <li>
-                  <a href="https://react-icons.github.io/react-icons/">
-                    React Icons
+          {/* Judge/Competition Info Section */}
+          <section className="mb-5">
+            <h2 className="text-center mb-4 text-primary">
+              <FaUsers className="me-2" />
+              Project & Judging Information
+            </h2>
+            <div className="card shadow-sm border-0">
+              <div className="card-body">
+                <h4 className="text-primary mb-3">Project Overview</h4>
+                <p>
+                  Lost At Creekside is a full-stack web application that allows Creekside High School students to report lost items, submit found items, search the database, and contact each other securely. All submissions are moderated by administrators to maintain quality and legitimacy.
+                </p>
+                <p>
+                  The site is fully responsive and works on desktops, laptops, tablets, and smartphones, making it accessible anytime, anywhere.
+                </p>
+
+                <h4 className="text-primary mt-4 mb-3">Administrator Access (for judging)</h4>
+                <ul className="list-group list-group-flush">
+                  <li className="list-group-item">
+                    <strong>Email:</strong> <code className="bg-light px-2 rounded">admin@gmail.com</code>
+                  </li>
+                  <li className="list-group-item">
+                    <strong>Password:</strong> <code className="bg-light px-2 rounded">admin12345</code>
+                  </li>
+                </ul>
+
+                <h4 className="text-primary mt-4 mb-3">
+                  <FaCode className="me-2" />
+                  Source Code
+                </h4>
+                <p>
+                  Full source code and project files are available here:{" "}
+                  <a
+                    href="https://drive.google.com/drive/folders/19kqiKh1UxcPuuNOmMjKMrdwsnwwcsD-E?dmr=1&ec=wgc-drive-globalnav-goto"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-outline-primary btn-sm"
+                  >
+                    View on Google Drive
                   </a>
-                  : Provides incons in my website to enhance visual appeal.
-                </li>
-                <li>
-                  <a href="https://vite.dev/">Vite</a>: Provides optimization of
-                  websites and improved performance of the frontend.
-                </li>
-              </ul>
-              <div>
-                Developed By Brandon M, Nathan T, Zichen X from Creekside
-                Highschool for the 2025-26 "Website Coding &amp; Development"{" "}
-                <a href="https://connect.fbla.org/headquarters/files/High%20School%20Competitive%20Events%20Resources/Individual%20Guidelines/Presentation%20Events/Website-Coding-and-Development.pdf">
-                  FBLA project.
-                </a>
+                </p>
               </div>
             </div>
-          </div>
+          </section>
+
+          {/* Credits & Citations */}
+          <section>
+            <h2 className="text-center mb-4 text-primary">
+              <FaCode className="me-2" />
+              Technologies & Credits
+            </h2>
+            <div className="card shadow-sm border-0">
+              <div className="card-body">
+                <p>This project was made possible by the following open-source tools and services:</p>
+                <div className="row">
+                  <div className="col-md-6">
+                    <ul className="list-unstyled">
+                      <li className="mb-2">🔥 <a href="https://firebase.google.com/" target="_blank" rel="noopener noreferrer">Firebase</a> – Authentication, Firestore database, and hosting</li>
+                      <li className="mb-2">🎬 <a href="https://www.framer.com/motion/" target="_blank" rel="noopener noreferrer">Framer Motion</a> – Smooth page transitions and animations</li>
+                      <li className="mb-2">⚛️ <a href="https://react.dev/" target="_blank" rel="noopener noreferrer">React</a> – Interactive frontend framework</li>
+                    </ul>
+                  </div>
+                  <div className="col-md-6">
+                    <ul className="list-unstyled">
+                      <li className="mb-2">🎨 <a href="https://getbootstrap.com/" target="_blank" rel="noopener noreferrer">Bootstrap 5</a> – Responsive design and components</li>
+                      <li className="mb-2">🧩 <a href="https://react-icons.github.io/react-icons/" target="_blank" rel="noopener noreferrer">React Icons</a> – Icon library</li>
+                      <li className="mb-2">⚡ <a href="https://vitejs.dev/" target="_blank" rel="noopener noreferrer">Vite</a> – Fast development server and build tool</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <hr className="my-4" />
+
+                <p className="text-center">
+                  <strong>Developed by Brandon M, Nathan T, and Zichen X</strong><br />
+                  Creekside High School – FBLA Website Coding & Development Competition 2025-2026
+                </p>
+              </div>
+            </div>
+          </section>
         </div>
       </motion.section>
     </>
   );
-  
 }
 
 export default Help;

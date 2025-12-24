@@ -6,16 +6,38 @@ import { useNavigate } from "react-router-dom";
 import { Row, Col } from "react-bootstrap";
 import { colors, types, locations } from "../utils/filters.js";
 import { formatDate } from "../utils/formatDate";
+import MultiSelectDropdown from "../utils/multiSelect";
+
+// Create unique values: "color:Red", "location:Library", "type:Wallet"
+const allFilterOptions = [
+  ...colors.map(color => ({
+    category: "Color",
+    label: color,
+    value: `color:${color}`
+  })),
+  ...locations.map(loc => ({
+    category: "Location",
+    label: loc,
+    value: `location:${loc}`
+  })),
+  ...types.map(type => ({
+    category: "Type",
+    label: type,
+    value: `type:${type}`
+  })),
+];
 
 const ItemsList = () => {
   const [items, setItems] = useState([]);
   const [searchName, setSearchName] = useState("");
   const [searchDescription, setSearchDescription] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
-  const [colorFilter, setColorFilter] = useState("Colors");
-  const [typeFilter, setTypeFilter] = useState("Item Types");
-  const [locationFilter, setLocationFilter] = useState("Locations");
+  
+  // Single array of selected unique values: e.g. ["color:Red", "color:Blue", "location:Library", "type:Wallet"]
+  const [selectedFilters, setSelectedFilters] = useState([]);
+  
   const [statusFilter, setStatusFilter] = useState("All Statuses");
+  
   const entriesPerPage = 3;
   const navigate = useNavigate();
 
@@ -27,57 +49,81 @@ const ItemsList = () => {
     return () => unsubscribe();
   }, []);
 
-  // Filter items
-  const lowerSearchName = searchName.toLowerCase();
-  const lowerSearchDescription = searchDescription.toLowerCase();
+  // Helper to extract actual values by category
+  const getSelectedColors = () => 
+    selectedFilters
+      .filter(f => f.startsWith("color:"))
+      .map(f => f.replace("color:", ""));
 
+  const getSelectedLocation = () => {
+    const loc = selectedFilters.find(f => f.startsWith("location:"));
+    return loc ? loc.replace("location:", "") : null;
+  };
+
+  const getSelectedType = () => {
+    const type = selectedFilters.find(f => f.startsWith("type:"));
+    return type ? type.replace("type:", "") : null;
+  };
+
+  // Custom onChange to enforce: multiple colors, only one location, only one type
+  const handleFilterChange = (newSelected) => {
+    // Extract current selections by category
+    const currentColors = newSelected.filter(f => f.startsWith("color:"));
+    const currentLocation = newSelected.find(f => f.startsWith("location:"));
+    const currentType = newSelected.find(f => f.startsWith("type:"));
+
+    // Build new selection:
+    // - Allow multiple colors
+    // - Only keep the latest location (if any)
+    // - Only keep the latest type (if any)
+    const finalSelection = [
+      ...currentColors,
+      ...(currentLocation ? [currentLocation] : []),
+      ...(currentType ? [currentType] : [])
+    ];
+
+    setSelectedFilters(finalSelection);
+  };
+
+  // Filter logic
   const filteredItems = items.filter((item) => {
     const matchesName = item.itemName
-      ? item.itemName.toLowerCase().includes(lowerSearchName)
+      ? item.itemName.toLowerCase().includes(searchName.toLowerCase())
       : false;
+
     const matchesDescription =
-      (item.itemDescription
-        ? item.itemDescription.toLowerCase().includes(lowerSearchDescription)
-        : false) ||
-      (item.additionalDetails
-        ? item.additionalDetails.toLowerCase().includes(lowerSearchDescription)
-        : false) ||
-      (item.itemBrand
-        ? item.itemBrand.toLowerCase().includes(lowerSearchDescription)
-        : false) ||
-      (item.itemDate
-        ? item.itemDate.toLowerCase().includes(lowerSearchDescription)
-        : false) ||
-      (item.itemTime
-        ? item.itemTime.toLowerCase().includes(lowerSearchDescription)
-        : false);
-    const matchesColor =
-      colorFilter === "Colors" || item.itemColor === colorFilter;
-    const matchesType =
-      typeFilter === "Item Types" || item.itemType === typeFilter;
-    const matchesLocation =
-      locationFilter === "Locations" || item.itemLocation === locationFilter;
-    const matchesStatus =
-      statusFilter === "All Statuses" || item.itemStatus === statusFilter;
+      (item.itemDescription?.toLowerCase().includes(searchDescription.toLowerCase()) ?? false) ||
+      (item.additionalDetails?.toLowerCase().includes(searchDescription.toLowerCase()) ?? false) ||
+      (item.itemBrand?.toLowerCase().includes(searchDescription.toLowerCase()) ?? false) ||
+      (item.itemDate?.toLowerCase().includes(searchDescription.toLowerCase()) ?? false) ||
+      (item.itemTime?.toLowerCase().includes(searchDescription.toLowerCase()) ?? false);
+
+    const selectedColors = getSelectedColors();
+    const selectedLocation = getSelectedLocation();
+    const selectedType = getSelectedType();
+
+    const matchesColor = selectedColors.length === 0 || selectedColors.includes(item.itemColor);
+    const matchesLocation = !selectedLocation || item.itemLocation === selectedLocation;
+    const matchesType = !selectedType || item.itemType === selectedType;
+
+    const matchesStatus = statusFilter === "All Statuses" || item.itemStatus === statusFilter;
     const submissionStatus = item.submissionStatus === "approved";
+
     return (
       matchesName &&
       matchesDescription &&
       matchesColor &&
-      matchesType &&
       matchesLocation &&
+      matchesType &&
       matchesStatus &&
       submissionStatus
     );
   });
 
-  // Pagination logic
+  // Pagination (unchanged)
   const indexOfLastEntry = currentPage * entriesPerPage;
   const indexOfFirstEntry = indexOfLastEntry - entriesPerPage;
-  const currentEntries = filteredItems.slice(
-    indexOfFirstEntry,
-    indexOfLastEntry
-  );
+  const currentEntries = filteredItems.slice(indexOfFirstEntry, indexOfLastEntry);
   const totalPages = Math.ceil(filteredItems.length / entriesPerPage);
 
   const handlePageChange = (pageNumber) => {
@@ -95,6 +141,7 @@ const ItemsList = () => {
   return (
     <div className="container mt-4">
       <h2>Search Item Registrations</h2>
+
       <Row className="mb-3">
         <Col md={6}>
           <input
@@ -109,90 +156,61 @@ const ItemsList = () => {
           <input
             type="text"
             className="form-control"
-            placeholder="Search Item Details"
+            placeholder="Search Item Description"
             value={searchDescription}
             onChange={(e) => setSearchDescription(e.target.value)}
           />
         </Col>
       </Row>
-      <Row className="mb-1">
-        <Col className="mb-4">
-          <select
-            className="form-select"
-            value={colorFilter}
-            onChange={(e) => setColorFilter(e.target.value)}
-            aria-label="Filter by color"
-          >
-            {colors.map((color) => (
-              <option key={color} value={color}>
-                {color}
-              </option>
-            ))}
-          </select>
-        </Col>
-        <Col className="mb-4">
-          <select
-            className="form-select"
-            value={locationFilter}
-            onChange={(e) => setLocationFilter(e.target.value)}
-            aria-label="Filter by location"
-          >
-            {locations.map((location) => (
-              <option key={location} value={location}>
-                {location}
-              </option>
-            ))}
-          </select>
-        </Col>
-        <Col className="mb-4">
-          <select
-            className="form-select"
-            value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
-            aria-label="Filter by type"
-          >
-            {types.map((type) => (
-              <option key={type} value={type}>
-                {type}
-              </option>
-            ))}
-          </select>
+
+      <Row className="text-muted mb-4">
+        <Col md={6}>
+          <MultiSelectDropdown
+            label="Filter by Color (multiple), Location (one), Type (one)"
+            options={allFilterOptions}
+            selected={selectedFilters}
+            onChange={handleFilterChange}  // Use custom handler
+            placeholder="No filters applied"
+          />
         </Col>
       </Row>
-      <Row className="mb-3">
-        <Col md={6}>
-          <div className="btn-group mb-6" role="group">
+
+      <Row className="mb-4">
+        <Col md={12}>
+          <div className="btn-group" role="group">
             <button
               onClick={() => setStatusFilter("lost")}
               type="button"
-              className="btn btn-outline-secondary"
+              className={`btn ${statusFilter === "lost" ? "btn-primary" : "btn-outline-secondary"}`}
             >
               Lost Items
             </button>
             <button
               onClick={() => setStatusFilter("found")}
               type="button"
-              className="btn btn-outline-secondary"
+              className={`btn ${statusFilter === "found" ? "btn-primary" : "btn-outline-secondary"}`}
             >
               Found Items
             </button>
             <button
               onClick={() => setStatusFilter("recovered")}
               type="button"
-              className="btn btn-outline-secondary"
+              className={`btn ${statusFilter === "recovered" ? "btn-primary" : "btn-outline-secondary"}`}
             >
               Recovered Items
             </button>
             <button
               onClick={() => setStatusFilter("All Statuses")}
               type="button"
-              className="btn btn-outline-secondary ms-2"
+              className={`btn ${statusFilter === "All Statuses" ? "btn-primary" : "btn-outline-secondary"} ms-2`}
             >
               All
             </button>
           </div>
         </Col>
       </Row>
+
+      {/* List and pagination remain the same */}
       <div className="list-group">
         {currentEntries.length === 0 ? (
           <p className="text-center">No items match your search criteria.</p>
@@ -248,35 +266,19 @@ const ItemsList = () => {
       <nav aria-label="Page navigation">
         <ul className="pagination justify-content-center mt-3">
           <li className={`page-item ${currentPage === 1 ? "disabled" : ""}`}>
-            <button
-              className="page-link"
-              onClick={() => handlePageChange(currentPage - 1)}
-            >
+            <button className="page-link" onClick={() => handlePageChange(currentPage - 1)}>
               Previous
             </button>
           </li>
           {pageNumbers.map((number) => (
-            <li
-              key={number}
-              className={`page-item ${currentPage === number ? "active" : ""}`}
-            >
-              <button
-                className="page-link"
-                onClick={() => handlePageChange(number)}
-              >
+            <li key={number} className={`page-item ${currentPage === number ? "active" : ""}`}>
+              <button className="page-link" onClick={() => handlePageChange(number)}>
                 {number}
               </button>
             </li>
           ))}
-          <li
-            className={`page-item ${
-              currentPage === totalPages ? "disabled" : ""
-            }`}
-          >
-            <button
-              className="page-link"
-              onClick={() => handlePageChange(currentPage + 1)}
-            >
+          <li className={`page-item ${currentPage === totalPages ? "disabled" : ""}`}>
+            <button className="page-link" onClick={() => handlePageChange(currentPage + 1)}>
               Next
             </button>
           </li>
