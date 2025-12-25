@@ -76,8 +76,8 @@ const ItemDetail = () => {
         <strong>{item.itemStatus}</strong>
       </h4>
       <h5>
-        <strong>Stolen On:</strong>{" "}
-        {formatDate(`${item.itemDate} ${item.itemTime}`)} <strong>At</strong>{" "}
+        <strong>{item.itemStatus} on:</strong>{" "}
+        {formatDate(`${item.itemDate} ${item.itemTime}`)} <strong>at the</strong>{" "}
         {item.itemLocation}
       </h5>
       <div>
@@ -169,7 +169,7 @@ const ItemDetail = () => {
               }}
             >
               <div className="card-body text-center">
-                <p>Is This Item Recovered?</p>
+                <div className="m-2">Is Your Item Recovered?</div>
                 <h1 className="card-title">Change Lost Item Status</h1>
 
               <select
@@ -196,7 +196,7 @@ const ItemDetail = () => {
             <strong>Item Type:</strong> {item.itemType}
           </p>
           <p>
-            <strong>Item Color:</strong> {item.itemColor}
+            <strong>Item Color:</strong> {item.itemColors?.join(", ") || "Not specified"}
           </p>
         </div>
         <div className="col-md-6">

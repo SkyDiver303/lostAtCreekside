@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Button, Modal, Form, Container, Row, Col } from "react-bootstrap";
 import { itemSubmission } from "../utils/itemSubmission.js";
 import { colors, types, locations } from "../utils/filters.js";
+import MultiSelectDropdown from "../utils/multiSelect"; // Your working component!
 
 function FoundItemSubmission() {
   const [itemName, setItemName] = useState("");
@@ -13,13 +14,20 @@ function FoundItemSubmission() {
   const [itemLocation, setItemLocation] = useState("");
   const [itemDate, setItemDate] = useState("");
   const [itemImage, setItemImage] = useState(null);
-  const [itemColor, setItemColor] = useState("");
+  const [itemColors, setItemColors] = useState([]); // Array of selected colors
   const [itemBrand, setItemBrand] = useState("");
   const [itemTime, setItemTime] = useState("");
   const [additionalDetails, setAdditionalDetails] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [modalMessage, setModalMessage] = useState("");
   const navigate = useNavigate();
+
+    // Prepare options just for colors
+  const colorOptions = colors.map((color) => ({
+    category: "Color",
+    label: color,
+    value: `${color}`,
+  }));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -29,7 +37,7 @@ function FoundItemSubmission() {
       !itemType ||
       !itemLocation ||
       !itemDate ||
-      !itemColor ||
+      itemColors.length === 0 ||
       !itemTime
     ) {
       setModalMessage("Please Fill In All Required Fields.");
@@ -45,11 +53,12 @@ function FoundItemSubmission() {
       itemLocation,
       itemDate,
       itemImage,
-      itemColor,
+      itemColors,
       itemBrand,
       itemTime,
       additionalDetails
     );
+
     setModalMessage(result.message);
     setShowModal(true);
 
@@ -71,20 +80,14 @@ function FoundItemSubmission() {
         "image/webp",
         "image/jpg",
       ];
+ const maxSizeInBytes = 5 * 1024 * 1024;
 
-      // Define maximum file size (e.g., 5MB)
-      const maxSizeInMB = 5;
-      const maxSizeInBytes = maxSizeInMB * 1024 * 1024;
-
-      // Check file type
       if (!allowedTypes.includes(file.type)) {
         alert("Only JPEG, PNG, WEBP and JPG files are allowed!");
         return;
       }
-
-      // Check file size
       if (file.size > maxSizeInBytes) {
-        alert(`File size exceeds ${maxSizeInMB}MB limit!`);
+        alert("File size exceeds 5MB limit!");
         return;
       }
       setItemImage(file);
@@ -130,9 +133,10 @@ function FoundItemSubmission() {
                   onChange={(e) => setItemType(e.target.value)}
                   required
                 >
-                  {types.map((types) => (
-                    <option key={types} value={types}>
-                      {types}
+                  <option value="">Select Type</option>
+                  {types.map((type) => (
+                    <option key={type} value={type}>
+                      {type}
                     </option>
                   ))}
                 </Form.Select>
@@ -166,9 +170,10 @@ function FoundItemSubmission() {
                   onChange={(e) => setItemLocation(e.target.value)}
                   required
                 >
-                  {locations.map((locations) => (
-                    <option key={locations} value={locations}>
-                      {locations}
+                  <option value="">Select Location</option>
+                  {locations.map((loc) => (
+                    <option key={loc} value={loc}>
+                      {loc}
                     </option>
                   ))}
                 </Form.Select>
@@ -205,21 +210,18 @@ function FoundItemSubmission() {
               </Form.Group>
             </Col>
             <Col md={6}>
-              <Form.Group className="mb-3" controlId="itemColor">
+              <Form.Group className="mb-3" controlId="itemColors">
                 <Form.Label>
-                  Primay Colors <span style={{ color: "red" }}>*</span>
+                  Primary Colors <span style={{ color: "red" }}>*</span>
                 </Form.Label>
-                <Form.Select
-                  value={itemColor}
-                  onChange={(e) => setItemColor(e.target.value)}
-                  required
-                >
-                  {colors.map((colors) => (
-                    <option key={colors} value={colors}>
-                      {colors}
-                    </option>
-                  ))}
-                </Form.Select>
+
+                <MultiSelectDropdown
+                  options={colorOptions}
+                  selected={itemColors}
+                  onChange={setItemColors}
+                  placeholder="Select one or more colors..."
+                  label=""
+                />
               </Form.Group>
             </Col>
           </Row>
@@ -268,7 +270,7 @@ function FoundItemSubmission() {
               Submit Found Item
             </Button>
           </div>
-          <br></br>
+          <br/>
           <div className="text-muted d-flex justify-content-center ">
             Note: The Item Must Be First Be Approved By An Admin Before It Is
             Published And Can Be Searched For

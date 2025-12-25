@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Button, Modal, Form, Container, Row, Col } from "react-bootstrap";
 import { itemSubmission } from "../utils/itemSubmission.js";
 import { colors, types, locations } from "../utils/filters.js";
+import MultiSelectDropdown from "../utils/multiSelect"; // Your working component!
 
 function LostItemSubmission() {
   const [itemName, setItemName] = useState("");
@@ -13,29 +14,43 @@ function LostItemSubmission() {
   const [itemLocation, setItemLocation] = useState("");
   const [itemDate, setItemDate] = useState("");
   const [itemImage, setItemImage] = useState(null);
-  const [itemColor, setItemColor] = useState("");
+  const [itemColors, setItemColors] = useState([]); // Array of selected colors
   const [itemBrand, setItemBrand] = useState("");
   const [itemTime, setItemTime] = useState("");
   const [additionalDetails, setAdditionalDetails] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [modalMessage, setModalMessage] = useState("");
+
   const navigate = useNavigate();
+
+  // Prepare options just for colors
+  const colorOptions = colors.map((color) => ({
+    category: "Color",
+    label: color,
+    value: `${color}`,
+  }));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     if (
       !itemName ||
       !itemDescription ||
       !itemType ||
       !itemLocation ||
       !itemDate ||
-      !itemColor ||
-      !itemTime
+      !itemTime ||
+      itemColors.length === 0
     ) {
-      setModalMessage("Please fill in all required fields.");
+      setModalMessage(
+        "Please fill in all required fields, including at least one color."
+      );
       setShowModal(true);
       return;
     }
+
+    // Extract just the color strings from prefixed values
+    const plainColors = itemColors.map((val) => val.replace("color:", ""));
 
     const result = await itemSubmission(
       "lost",
@@ -45,11 +60,12 @@ function LostItemSubmission() {
       itemLocation,
       itemDate,
       itemImage,
-      itemColor,
+      plainColors, // Send clean array: ["Red", "Black"]
       itemBrand,
       itemTime,
       additionalDetails
     );
+
     setModalMessage(result.message);
     setShowModal(true);
 
@@ -63,28 +79,20 @@ function LostItemSubmission() {
   const handleImageChange = (e) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
-
-      // Define allowed file types
       const allowedTypes = [
         "image/jpeg",
         "image/png",
         "image/webp",
         "image/jpg",
       ];
+      const maxSizeInBytes = 5 * 1024 * 1024;
 
-      // Define maximum file size (e.g., 5MB)
-      const maxSizeInMB = 5;
-      const maxSizeInBytes = maxSizeInMB * 1024 * 1024;
-
-      // Check file type
       if (!allowedTypes.includes(file.type)) {
         alert("Only JPEG, PNG, WEBP and JPG files are allowed!");
         return;
       }
-
-      // Check file size
       if (file.size > maxSizeInBytes) {
-        alert(`File size exceeds ${maxSizeInMB}MB limit!`);
+        alert("File size exceeds 5MB limit!");
         return;
       }
       setItemImage(file);
@@ -93,7 +101,6 @@ function LostItemSubmission() {
 
   const handleCloseModal = () => setShowModal(false);
 
-  // Animation variants
   const formVariants = {
     hidden: { opacity: 0, y: 50 },
     visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
@@ -103,6 +110,7 @@ function LostItemSubmission() {
     <Container className="my-5">
       <motion.div variants={formVariants} initial="hidden" animate="visible">
         <h2 className="mb-4 text-center">Report a Lost Item</h2>
+
         <Form onSubmit={handleSubmit}>
           <Row>
             <Col md={6}>
@@ -120,6 +128,7 @@ function LostItemSubmission() {
                 />
               </Form.Group>
             </Col>
+
             <Col md={6}>
               <Form.Group className="mb-3" controlId="itemType">
                 <Form.Label>
@@ -130,9 +139,10 @@ function LostItemSubmission() {
                   onChange={(e) => setItemType(e.target.value)}
                   required
                 >
-                  {types.map((types) => (
-                    <option key={types} value={types}>
-                      {types}
+                  <option value="">Select Type</option>
+                  {types.map((type) => (
+                    <option key={type} value={type}>
+                      {type}
                     </option>
                   ))}
                 </Form.Select>
@@ -166,14 +176,16 @@ function LostItemSubmission() {
                   onChange={(e) => setItemLocation(e.target.value)}
                   required
                 >
-                  {locations.map((locations) => (
-                    <option key={locations} value={locations}>
-                      {locations}
+                  <option value="">Select Location</option>
+                  {locations.map((loc) => (
+                    <option key={loc} value={loc}>
+                      {loc}
                     </option>
                   ))}
                 </Form.Select>
               </Form.Group>
             </Col>
+
             <Col md={6}>
               <Form.Group className="mb-3" controlId="itemDate">
                 <Form.Label>
@@ -204,22 +216,21 @@ function LostItemSubmission() {
                 />
               </Form.Group>
             </Col>
+
+            {/* MULTI-SELECT COLORS FIELD */}
             <Col md={6}>
-              <Form.Group className="mb-3" controlId="itemColor">
+              <Form.Group className="mb-3" controlId="itemColors">
                 <Form.Label>
                   Primary Colors <span style={{ color: "red" }}>*</span>
                 </Form.Label>
-                <Form.Select
-                  value={itemColor}
-                  onChange={(e) => setItemColor(e.target.value)}
-                  required
-                >
-                  {colors.map((colors) => (
-                    <option key={colors} value={colors}>
-                      {colors}
-                    </option>
-                  ))}
-                </Form.Select>
+
+                <MultiSelectDropdown
+                  options={colorOptions}
+                  selected={itemColors}
+                  onChange={setItemColors}
+                  placeholder="Select one or more colors..."
+                  label=""
+                />
               </Form.Group>
             </Col>
           </Row>
@@ -237,14 +248,16 @@ function LostItemSubmission() {
                 />
               </Form.Group>
             </Col>
+
             <Col md={6}>
               <Form.Group className="mb-3" controlId="itemImage">
                 <Form.Label>
-                  Item Image   <span style={{ color: "blue" }}>*</span>
+                  Item Image{" "}
+                  <span style={{ color: "blue" }}>(Recommended)</span>
                 </Form.Label>
                 <Form.Control
                   type="file"
-                  accept="image/jpeg,image/png,image/webp,item/jpg"
+                  accept="image/jpeg,image/png,image/webp,image/jpg"
                   onChange={handleImageChange}
                 />
               </Form.Group>
@@ -268,10 +281,12 @@ function LostItemSubmission() {
               Submit Lost Item
             </Button>
           </div>
-          <br></br>
-          <div className="text-muted d-flex justify-content-center ">
-            Note: The Item Must Be First Be Approved By An Admin Before It Is
-            Published And Can Be Searched For
+
+          <br />
+
+          <div className="text-muted text-center">
+            Note: The item must first be approved by an admin before it is
+            published and searchable.
           </div>
         </Form>
       </motion.div>

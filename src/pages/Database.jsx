@@ -1,43 +1,66 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { motion } from "framer-motion";
 import { listenToItems } from "../utils/database";
 import { useNavigate } from "react-router-dom";
-import { Row, Col } from "react-bootstrap";
+import { Row, Col, Form } from "react-bootstrap";
 import { colors, types, locations } from "../utils/filters.js";
 import { formatDate } from "../utils/formatDate";
 import MultiSelectDropdown from "../utils/multiSelect";
+import AutocompleteInput from "../utils/AutoComplete.jsx";
 
-// Create unique values: "color:Red", "location:Library", "type:Wallet"
+// ── Utility: Simple debounce hook ───────────────────────────────────────────
+function useDebounce(value, delay = 350) {
+  const [debouncedValue, setDebouncedValue] = useState(value);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedValue(value);
+    }, delay);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [value, delay]);
+
+  return debouncedValue;
+}
+
+// ── All filter options with unique prefixed values ───────────────────────────
 const allFilterOptions = [
-  ...colors.map(color => ({
+  ...colors.map((color) => ({
     category: "Color",
     label: color,
-    value: `color:${color}`
+    value: `color:${color}`,
   })),
-  ...locations.map(loc => ({
+  ...locations.map((loc) => ({
     category: "Location",
     label: loc,
-    value: `location:${loc}`
+    value: `location:${loc}`,
   })),
-  ...types.map(type => ({
+  ...types.map((type) => ({
     category: "Type",
     label: type,
-    value: `type:${type}`
+    value: `type:${type}`,
   })),
 ];
 
 const ItemsList = () => {
   const [items, setItems] = useState([]);
-  const [searchName, setSearchName] = useState("");
-  const [searchDescription, setSearchDescription] = useState("");
-  const [currentPage, setCurrentPage] = useState(1);
-  
-  // Single array of selected unique values: e.g. ["color:Red", "color:Blue", "location:Library", "type:Wallet"]
+  const [searchNameRaw, setSearchNameRaw] = useState("");
+  const [searchDescriptionRaw, setSearchDescriptionRaw] = useState("");
+
+  // Debounced search values (performance friendly)
+  const searchName = useDebounce(searchNameRaw.trim(), 400);
+  const searchDescription = useDebounce(searchDescriptionRaw.trim(), 400);
+
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+
   const [selectedFilters, setSelectedFilters] = useState([]);
-  
   const [statusFilter, setStatusFilter] = useState("All Statuses");
-  
+
+  const [currentPage, setCurrentPage] = useState(1);
   const entriesPerPage = 3;
   const navigate = useNavigate();
 
@@ -49,82 +72,127 @@ const ItemsList = () => {
     return () => unsubscribe();
   }, []);
 
-  // Helper to extract actual values by category
-  const getSelectedColors = () => 
+  // ── Extract filter values ─────────────────────────────────────────────────
+  const getSelectedColors = () =>
     selectedFilters
-      .filter(f => f.startsWith("color:"))
-      .map(f => f.replace("color:", ""));
+      .filter((f) => f.startsWith("color:"))
+      .map((f) => f.replace("color:", ""));
 
   const getSelectedLocation = () => {
-    const loc = selectedFilters.find(f => f.startsWith("location:"));
+    const loc = selectedFilters.find((f) => f.startsWith("location:"));
     return loc ? loc.replace("location:", "") : null;
   };
 
   const getSelectedType = () => {
-    const type = selectedFilters.find(f => f.startsWith("type:"));
+    const type = selectedFilters.find((f) => f.startsWith("type:"));
     return type ? type.replace("type:", "") : null;
   };
 
-  // Custom onChange to enforce: multiple colors, only one location, only one type
   const handleFilterChange = (newSelected) => {
-    // Extract current selections by category
-    const currentColors = newSelected.filter(f => f.startsWith("color:"));
-    const currentLocation = newSelected.find(f => f.startsWith("location:"));
-    const currentType = newSelected.find(f => f.startsWith("type:"));
+    const currentColors = newSelected.filter((f) => f.startsWith("color:"));
+    const currentLocation = newSelected.find((f) => f.startsWith("location:"));
+    const currentType = newSelected.find((f) => f.startsWith("type:"));
 
-    // Build new selection:
-    // - Allow multiple colors
-    // - Only keep the latest location (if any)
-    // - Only keep the latest type (if any)
     const finalSelection = [
       ...currentColors,
       ...(currentLocation ? [currentLocation] : []),
-      ...(currentType ? [currentType] : [])
+      ...(currentType ? [currentType] : []),
     ];
 
     setSelectedFilters(finalSelection);
   };
 
-  // Filter logic
-  const filteredItems = items.filter((item) => {
-    const matchesName = item.itemName
-      ? item.itemName.toLowerCase().includes(searchName.toLowerCase())
-      : false;
+  // ── Prepare autocomplete suggestions (only unique values) ─────────────────
+  const itemNames = useMemo(
+    () =>
+      [...new Set(
+        items.map((item) => item.itemName).filter(Boolean)
+      )].sort(),
+    [items]
+  );
 
-    const matchesDescription =
-      (item.itemDescription?.toLowerCase().includes(searchDescription.toLowerCase()) ?? false) ||
-      (item.additionalDetails?.toLowerCase().includes(searchDescription.toLowerCase()) ?? false) ||
-      (item.itemBrand?.toLowerCase().includes(searchDescription.toLowerCase()) ?? false) ||
-      (item.itemDate?.toLowerCase().includes(searchDescription.toLowerCase()) ?? false) ||
-      (item.itemTime?.toLowerCase().includes(searchDescription.toLowerCase()) ?? false);
+  const itemDescriptions = useMemo(
+    () =>
+      [...new Set(
+        items
+          .flatMap((item) => [
+            item.itemDescription,
+            item.additionalDetails,
+            item.itemBrand,
+          ])
+          .filter(Boolean)
+      )].sort(),
+    [items]
+  );
 
-    const selectedColors = getSelectedColors();
-    const selectedLocation = getSelectedLocation();
-    const selectedType = getSelectedType();
+  // ── Main filtering logic ──────────────────────────────────────────────────
+  const filteredItems = useMemo(() => {
+    return items.filter((item) => {
+      // Text search
+      const matchesName = item.itemName
+        ? item.itemName.toLowerCase().includes(searchName.toLowerCase())
+        : false;
 
-    const matchesColor = selectedColors.length === 0 || selectedColors.includes(item.itemColor);
-    const matchesLocation = !selectedLocation || item.itemLocation === selectedLocation;
-    const matchesType = !selectedType || item.itemType === selectedType;
+      const matchesDescription =
+        (item.itemDescription?.toLowerCase().includes(searchDescription.toLowerCase()) ?? false) ||
+        (item.additionalDetails?.toLowerCase().includes(searchDescription.toLowerCase()) ?? false) ||
+        (item.itemBrand?.toLowerCase().includes(searchDescription.toLowerCase()) ?? false);
 
-    const matchesStatus = statusFilter === "All Statuses" || item.itemStatus === statusFilter;
-    const submissionStatus = item.submissionStatus === "approved";
+      // Category filters
+      const selectedColors = getSelectedColors();
+      const selectedLocation = getSelectedLocation();
+      const selectedType = getSelectedType();
 
-    return (
-      matchesName &&
-      matchesDescription &&
-      matchesColor &&
-      matchesLocation &&
-      matchesType &&
-      matchesStatus &&
-      submissionStatus
-    );
+      const matchesColor =
+  selectedColors.length === 0 ||
+  (Array.isArray(item.itemColors) && 
+   item.itemColors.some(color => selectedColors.includes(color)));
+      const matchesLocation = !selectedLocation || item.itemLocation === selectedLocation;
+      const matchesType = !selectedType || item.itemType === selectedType;
+      console.log("dateTime string:", `${item.itemDate ?? ""} ${item.itemTime ?? ""}`);
+
+      // Status
+      const matchesStatus = statusFilter === "All Statuses" || item.itemStatus === statusFilter;
+
+      // Date range (assuming item.itemDate is in YYYY-MM-DD format)
+      let matchesDate = true;
+      if (dateFrom || dateTo) {
+        const itemDate = item.itemDate ? new Date(item.itemDate) : null;
+        if (!itemDate || isNaN(itemDate)) {
+          matchesDate = false;
+        } else {
+          if (dateFrom) {
+            const from = new Date(dateFrom);
+            matchesDate = matchesDate && itemDate >= from;
+          }
+          if (dateTo) {
+            const to = new Date(dateTo);
+            to.setHours(23, 59, 59, 999); // include whole end day
+            matchesDate = matchesDate && itemDate <= to;
+          }
+        }
+      }
+
+      const approved = item.submissionStatus === "approved";
+
+      return (
+        matchesName &&
+        matchesDescription &&
+        matchesColor &&
+        matchesLocation &&
+        matchesType &&
+        matchesStatus &&
+        matchesDate &&
+        approved
+      );
+    });
   });
 
-  // Pagination (unchanged)
+  // ── Pagination ────────────────────────────────────────────────────────────
+  const totalPages = Math.ceil(filteredItems.length / entriesPerPage);
   const indexOfLastEntry = currentPage * entriesPerPage;
   const indexOfFirstEntry = indexOfLastEntry - entriesPerPage;
   const currentEntries = filteredItems.slice(indexOfFirstEntry, indexOfLastEntry);
-  const totalPages = Math.ceil(filteredItems.length / entriesPerPage);
 
   const handlePageChange = (pageNumber) => {
     if (pageNumber >= 1 && pageNumber <= totalPages) {
@@ -132,76 +200,90 @@ const ItemsList = () => {
     }
   };
 
+  const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
+
   const handleItemClick = (itemId) => {
     navigate(`/item/${itemId}`);
   };
 
-  const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
-
   return (
-    <div className="container mt-4">
+    <div className="container mt-4 min-vh-100">
       <h2>Search Item Registrations</h2>
 
-      <Row className="mb-3">
-        <Col md={6}>
-          <input
-            type="text"
-            className="form-control"
+      {/* Search + Date filters */}
+      <Row className="mb-4 g-3">
+        <Col md={4}>
+          <AutocompleteInput
             placeholder="Search Item Names"
-            value={searchName}
-            onChange={(e) => setSearchName(e.target.value)}
+            value={searchNameRaw}
+            onChange={setSearchNameRaw}
+            suggestions={itemNames}
           />
         </Col>
-        <Col md={6}>
-          <input
-            type="text"
-            className="form-control"
-            placeholder="Search Item Description"
-            value={searchDescription}
-            onChange={(e) => setSearchDescription(e.target.value)}
+
+        <Col md={4}>
+          <AutocompleteInput
+            placeholder="Search Descriptions / Brand / Details"
+            value={searchDescriptionRaw}
+            onChange={setSearchDescriptionRaw}
+            suggestions={itemDescriptions}
           />
+        </Col>
+
+        <Col md={4}>
+          <Form.Label className="small mb-1 text-muted">Date Range</Form.Label>
+          <div className="d-flex gap-2">
+            <Form.Control
+              type="date"
+              value={dateFrom}
+              onChange={(e) => setDateFrom(e.target.value)}
+            />
+            <Form.Control
+              type="date"
+              value={dateTo}
+              onChange={(e) => setDateTo(e.target.value)}
+            />
+          </div>
         </Col>
       </Row>
 
-      <Row className="text-muted mb-4">
-        <Col md={6}>
+      {/* Category multi-select */}
+      <Row className="mb-4">
+        <Col>
           <MultiSelectDropdown
             label="Filter by Color (multiple), Location (one), Type (one)"
             options={allFilterOptions}
             selected={selectedFilters}
-            onChange={handleFilterChange}  // Use custom handler
-            placeholder="No filters applied"
+            onChange={handleFilterChange}
+            placeholder="No category filters applied"
           />
         </Col>
       </Row>
 
-      <Row className="mb-4">
-        <Col md={12}>
+      {/* Status buttons */}
+      <Row className="mb-5">
+        <Col>
           <div className="btn-group" role="group">
             <button
               onClick={() => setStatusFilter("lost")}
-              type="button"
               className={`btn ${statusFilter === "lost" ? "btn-primary" : "btn-outline-secondary"}`}
             >
               Lost Items
             </button>
             <button
               onClick={() => setStatusFilter("found")}
-              type="button"
               className={`btn ${statusFilter === "found" ? "btn-primary" : "btn-outline-secondary"}`}
             >
               Found Items
             </button>
             <button
               onClick={() => setStatusFilter("recovered")}
-              type="button"
               className={`btn ${statusFilter === "recovered" ? "btn-primary" : "btn-outline-secondary"}`}
             >
               Recovered Items
             </button>
             <button
               onClick={() => setStatusFilter("All Statuses")}
-              type="button"
               className={`btn ${statusFilter === "All Statuses" ? "btn-primary" : "btn-outline-secondary"} ms-2`}
             >
               All
@@ -210,18 +292,20 @@ const ItemsList = () => {
         </Col>
       </Row>
 
-      {/* List and pagination remain the same */}
+      {/* Results */}
       <div className="list-group">
         {currentEntries.length === 0 ? (
-          <p className="text-center">No items match your search criteria.</p>
+          <p className="text-center text-muted py-5">
+            No items match your search criteria.
+          </p>
         ) : (
           currentEntries.map((item, index) => (
             <motion.div
               key={item.id}
-              className="list-group-item d-flex align-items-start mb-3 bg-light"
+              className="list-group-item d-flex align-items-start mb-3 bg-light shadow-sm"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1 }}
+              transition={{ delay: index * 0.08 }}
             >
               <img
                 src={item.itemImage || "../images/noItem.png"}
@@ -232,6 +316,7 @@ const ItemsList = () => {
                   height: "100px",
                   objectFit: "cover",
                   cursor: "pointer",
+                  borderRadius: "6px",
                 }}
                 onClick={() => handleItemClick(item.id)}
               />
@@ -240,22 +325,33 @@ const ItemsList = () => {
                 style={{ cursor: "pointer" }}
                 onClick={() => handleItemClick(item.id)}
               >
-                <h5>{item.itemName ?? "Unnamed Item"}</h5>
-                <p>Item Type: {item.itemType ?? "Unknown Type"}</p>
-                <p>Item Color: {item.itemColor ?? "Unknown Color"}</p>
+                <h5 className="mb-1">{item.itemName ?? "Unnamed Item"}</h5>
+                <p className="mb-1 small text-muted">
+                  Type: {item.itemType ?? "—"} 
+                </p>
+                <p className="mb-1 small text-muted">
+                  Color: {item.itemColors?.join(", ") || "Not specified"}
+                </p>
               </div>
               <div className="text-end">
                 <h5
                   className={
                     item.itemStatus === "recovered"
-                      ? "text-success"
-                      : "text-danger"
+                      ? "text-success mb-1"
+                      : "text-danger mb-1"
                   }
                 >
-                  {item.itemStatus ?? "Unknown Status"}:{" "}
-                  {formatDate(`${item.itemDate ?? ""} ${item.itemTime ?? ""}`)}
+                  {item.itemStatus?.toUpperCase() ?? "UNKNOWN"}
                 </h5>
-                <p>Location: {item.itemLocation ?? "Unknown Location"}</p>
+<p className="small text-muted mb-1">
+  time: {item.itemDate && item.itemTime 
+    ? formatDate(`${item.itemDate} ${item.itemTime}`)
+    : "Not specified"}
+</p>
+
+                <p className="small text-muted">
+                  {item.itemLocation ?? "—"}
+                </p>
               </div>
             </motion.div>
           ))
@@ -263,28 +359,32 @@ const ItemsList = () => {
       </div>
 
       {/* Pagination */}
-      <nav aria-label="Page navigation">
-        <ul className="pagination justify-content-center mt-3">
-          <li className={`page-item ${currentPage === 1 ? "disabled" : ""}`}>
-            <button className="page-link" onClick={() => handlePageChange(currentPage - 1)}>
-              Previous
-            </button>
-          </li>
-          {pageNumbers.map((number) => (
-            <li key={number} className={`page-item ${currentPage === number ? "active" : ""}`}>
-              <button className="page-link" onClick={() => handlePageChange(number)}>
-                {number}
+      {totalPages > 1 && (
+        <nav aria-label="Page navigation" className="mt-5">
+          <ul className="pagination justify-content-center">
+            <li className={`page-item ${currentPage === 1 ? "disabled" : ""}`}>
+              <button className="page-link" onClick={() => handlePageChange(currentPage - 1)}>
+                Previous
               </button>
             </li>
-          ))}
-          <li className={`page-item ${currentPage === totalPages ? "disabled" : ""}`}>
-            <button className="page-link" onClick={() => handlePageChange(currentPage + 1)}>
-              Next
-            </button>
-          </li>
-        </ul>
-      </nav>
-      <br />
+            {pageNumbers.map((number) => (
+              <li
+                key={number}
+                className={`page-item ${currentPage === number ? "active" : ""}`}
+              >
+                <button className="page-link" onClick={() => handlePageChange(number)}>
+                  {number}
+                </button>
+              </li>
+            ))}
+            <li className={`page-item ${currentPage === totalPages ? "disabled" : ""}`}>
+              <button className="page-link" onClick={() => handlePageChange(currentPage + 1)}>
+                Next
+              </button>
+            </li>
+          </ul>
+        </nav>
+      )}
     </div>
   );
 };

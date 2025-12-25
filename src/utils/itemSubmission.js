@@ -3,7 +3,6 @@ import {
   auth,
   collection,
   addDoc,
-  /* ref, uploadBytes, getDownloadURL, storage, */
 } from "../firebase.js";
 import { submissionMade } from "../utils/message.js";
 
@@ -15,7 +14,7 @@ export const itemSubmission = async (
   itemLocation,
   itemDate,
   itemImage,
-  itemColor,
+  itemColors,        // Now an array
   itemBrand,
   itemTime,
   additionalDetails
@@ -28,8 +27,9 @@ export const itemSubmission = async (
         message: "You must be signed in to report a lost item",
       };
     }
-    const itemsCollection = collection(db, `items`);
-    // Prepare lost item data
+
+    const itemsCollection = collection(db, "items");
+
     const itemData = {
       userId: user.uid,
       itemName,
@@ -37,15 +37,14 @@ export const itemSubmission = async (
       itemType,
       itemLocation,
       itemDate,
-      itemImage: null,
-      itemColor,
-      itemBrand: itemBrand || null, // Optional field
+      itemImage: null, // You'll add image upload later
+      itemColors: itemColors, // Save as array directly
+      itemBrand: itemBrand || null,
       itemTime,
-      additionalDetails: additionalDetails || null, // Ensure no undefined values
+      additionalDetails: additionalDetails || null,
       submissionStatus: "pending",
-      itemStatus: submissionType, // Dynamic based on submissionType
+      itemStatus: submissionType,
     };
-
     /* DO IMAGE UPLOAD LATER?
     if (itemImage) {
       // Create a storage reference with a unique path (e.g., using user ID and timestamp)
@@ -62,20 +61,22 @@ export const itemSubmission = async (
     }
     */
     // Save to Firestore and get the document reference
-    const docRef = await addDoc(itemsCollection, itemData);
-    const itemId = docRef.id; // Get the ID of the newly created document
+const docRef = await addDoc(itemsCollection, itemData);
+    const itemId = docRef.id;
+
+    // Optional: Notify admin or trigger message
+    submissionMade({ itemId, itemName });
 
     return {
       success: true,
-      message: `${submissionType} item reported successfully`,
-      itemId, // Include the item ID in the response
-      submissionMade: submissionMade({ itemId, itemName }), // Pass itemId and itemName to submissionMade
+      message: `${submissionType.charAt(0).toUpperCase() + submissionType.slice(1)} item reported successfully!`,
+      itemId,
     };
   } catch (error) {
     console.error(`Error reporting ${submissionType} item:`, error);
     return {
       success: false,
-      message: `Failed to report ${submissionType} item: ${error.message}`,
+      message: `Failed to report item: ${error.message}`,
     };
   }
 };
