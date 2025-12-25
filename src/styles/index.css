@@ -6,6 +6,7 @@ body {
   border: 2px solid black;
   border-radius: 8px;
 }
+
 /* src/components/MultiSelectDropdown.css */
 .multi-select-wrapper {
   position: relative;
@@ -17,3 +18,29 @@ body {
   background-color: #f8f9fa;
 }
 
+/*new primary color*/
+.btn-primary {
+  background-color: #0f59a3 !important;
+  border-color: #0f59a3 !important;
+}
+
+.btn-primary:hover {
+  background-color: #0c4a89 !important;
+  border-color: #0c4a89 !important;
+}
+
+.page-item.active .page-link {
+  background-color: #0f59a3 !important;
+  border-color: #0f59a3 !important;
+  color: #fff !important;
+}
+
+.page-link:hover {
+  background-color: #0c4a89 !important;
+  border-color: #0c4a89 !important;
+  color: #fff !important;
+}
+
+.page-link {
+  color: #0f59a3 !important;
+}

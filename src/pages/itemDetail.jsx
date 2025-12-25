@@ -3,11 +3,11 @@ import { useParams } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { listenToItems } from "../utils/database";
 import { formatDate } from "../utils/formatDate";
-import { Form, Modal, Button } from "react-bootstrap";
+import { Form, Modal, Button, Card, Badge, Row, Col } from "react-bootstrap";
 import { mail, receipt } from "../utils/message.js";
 import { getUserInfo } from "../utils/userinfo.js";
 import { auth } from "../firebase.js";
-import { updateItemStatus } from "../utils/admin.js"
+import { updateItemStatus } from "../utils/admin.js";
 
 const ItemDetail = () => {
   const { id } = useParams();
@@ -77,8 +77,8 @@ const ItemDetail = () => {
       </h4>
       <h5>
         <strong>{item.itemStatus} on:</strong>{" "}
-        {formatDate(`${item.itemDate} ${item.itemTime}`)} <strong>at the</strong>{" "}
-        {item.itemLocation}
+        {formatDate(`${item.itemDate} ${item.itemTime}`)}{" "}
+        <strong>at the</strong> {item.itemLocation}
       </h5>
       <div>
         {item.submissionStatus === "pending" ? (
@@ -172,55 +172,68 @@ const ItemDetail = () => {
                 <div className="m-2">Is Your Item Recovered?</div>
                 <h1 className="card-title">Change Lost Item Status</h1>
 
-              <select
-                className="form-select"
-                value={item.itemStatus || "pending"}
-                onChange={(e) => updateItemStatus(item.id, e.target.value,item.itemName)}
-              >
-                <option value="found">Found Items</option>
-                <option value="lost">Lost Items</option>
-                <option value="recovered">Recovered</option>
-              </select>
-                            </div>
+                <select
+                  className="form-select"
+                  value={item.itemStatus || "pending"}
+                  onChange={(e) =>
+                    updateItemStatus(item.id, e.target.value, item.itemName)
+                  }
+                >
+                  <option value="found">Found Items</option>
+                  <option value="lost">Lost Items</option>
+                  <option value="recovered">Recovered</option>
+                </select>
+              </div>
             </div>
           )}
         </div>
       </div>
 
-      <div className="row text-muted mt-4">
-        <div className="col-md-6">
-          <p>
-            <strong>Item Name:</strong> {item.itemName}
-          </p>
-          <p>
-            <strong>Item Type:</strong> {item.itemType}
-          </p>
-          <p>
-            <strong>Item Color:</strong> {item.itemColors?.join(", ") || "Not specified"}
-          </p>
-        </div>
-        <div className="col-md-6">
-          <p>
-            <strong>Location Lost:</strong> {item.itemLocation}
-          </p>
-          <p>
-            <strong>When Lost:</strong>{" "}
-            {formatDate(`${item.itemDate} ${item.itemTime}`)}
-          </p>
-          <p>
-            <strong>Item Brand:</strong> {item.itemBrand || "Unknown"}
-          </p>
-        </div>
-      </div>
+      <Row className="mt-5">
+        <Col md={6}>
+          <h5 className="fw-bold mb-2">Item Details:</h5>
+          <ul className="list-unstyled">
+            <li>
+              <strong>Type:</strong> {item.itemType || "—"}
+            </li>
+            <li>
+              <strong>Color:</strong>{" "}
+              {item.itemColors?.join(", ") || "Not specified"}
+            </li>
+            <li>
+              <strong>Brand:</strong> {item.itemBrand || "Unknown"}
+            </li>
+          </ul>
+        </Col>
+        <Col md={6}>
+          <h5 className="fw-bold mb-2">Location & Time:</h5>
+          <ul className="list-unstyled">
+            <li>
+              <strong>Location:</strong> {item.itemLocation || "—"}
+            </li>
+            <li>
+              <strong>Date & Time Lost:</strong>{" "}
+              {formatDate(`${item.itemDate} ${item.itemTime}`)}
+            </li>
+          </ul>
+        </Col>
+      </Row>
 
-      <div className="text-muted mt-4">
-        <p>
-          <strong>Description:</strong> {item.itemDescription}
-        </p>
-        <p>
-          <strong>Additional Details:</strong> {item.itemDetails || "None"}
-        </p>
-      </div>
+      <Row className="mt-4">
+        <Col>
+          <h5 className="fw-bold mb-2">Description:</h5>
+          <p className="text-muted">
+            {item.itemDescription || "No description provided."}
+          </p>
+
+          {item.additionalDetails && (
+            <>
+              <h5 className="fw-bold mt-4 mb-2">Additional Details:</h5>
+              <p className="text-muted">{item.additionalDetails}</p>
+            </>
+          )}
+        </Col>
+      </Row>
 
       <button
         className="btn btn-primary mt-3"
@@ -228,10 +241,10 @@ const ItemDetail = () => {
       >
         Back to List
       </button>
-      <br></br>
-      <br></br>
-      <br></br>
-      <br></br>
+      <br/>
+      <br/>
+      <br/>
+      <br/>
       <Modal show={showModal} onHide={handleCloseModal}>
         <Modal.Header closeButton>
           <Modal.Title>Submission Status</Modal.Title>

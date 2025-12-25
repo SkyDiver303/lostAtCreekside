@@ -45,7 +45,6 @@ function Footnote() {
                   },
                   { title: "Your Items", link: "/users-item" },
                   { title: "Help", link: "/help" },
-                  { title: "Judge", link: "/judge" },
                   { title: "Account", link: "/account" },
                   { title: "Notification", link: "/notification" },
                 ].map((job, index) => (
