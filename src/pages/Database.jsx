@@ -61,7 +61,7 @@ const ItemsList = () => {
   const [statusFilter, setStatusFilter] = useState("All Statuses");
 
   const [currentPage, setCurrentPage] = useState(1);
-  const entriesPerPage = 5;
+  const entriesPerPage = 2;
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -344,8 +344,8 @@ const ItemsList = () => {
                 alt="Item"
                 className="me-3 img-with-border"
                 style={{
-                  width: "100px",
-                  height: "100px",
+                  width: "135px",
+                  height: "135px",
                   objectFit: "cover",
                   cursor: "pointer",
                   borderRadius: "6px",
@@ -357,8 +357,8 @@ const ItemsList = () => {
                 style={{ cursor: "pointer" }}
                 onClick={() => handleItemClick(item.id)}
               >
-                <h5 className="mb-1">{item.itemName ?? "Unnamed Item"}</h5>
-                <p className="mb-1 small text-muted">
+                <h5>{item.itemName}</h5>
+                <p className=" small text-muted">
                   Type: {item.itemType ?? "—"}
                 </p>
                 <p className="mb-1 small text-muted">

@@ -78,8 +78,6 @@ const Account = () => {
     (item) => item.submissionStatus === "approved"
   );
 
-  
-
   // ── Recent + Filters ───────────────────────────────────────────────────────
   const visibleItems = showMineOnly
     ? items.filter((item) => user && item.userId === user.uid) // ALL of mine (approved + not)

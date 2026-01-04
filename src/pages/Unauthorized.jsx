@@ -12,9 +12,24 @@ const Unauthorized = () => {
     navigate("/sign-up");
   };
   return (
-    <div className="container d-flex justify-content-center align-items-center vh-100">
+    <div
+      className="min-vh-100 d-flex align-items-center position-relative justify-content-center"
+      style={{
+        backgroundImage: "url('../images/spypic.png')",
+        backgroundSize: "cover",
+        backgroundPosition: "center center",
+        backgroundAttachment: "fixed",
+        backgroundRepeat: "no-repeat",
+        minHeight: "70vh",
+      }}
+    >
+      <div
+        className="position-absolute w-100 h-100 top-0 start-0"
+        style={{ background: "rgba(0, 0, 0, 0.4)" }}
+      />
+
       <motion.div
-        className="card text-center p-4"
+        className="card text-center p-4 "
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.5 }}
@@ -25,10 +40,10 @@ const Unauthorized = () => {
             Only Users That Are Logged In Can Use This Page.
           </h4>
           <p>Please Log In To Continue</p>
-          <Button variant="danger" className="mt-3" onClick={signInLink}>
+          <Button variant="primary" className="mt-3" onClick={signInLink}>
             Sign In
           </Button>{" "}
-          <Button variant="danger" className="mt-3" onClick={signUpLink}>
+          <Button variant="primary" className="mt-3" onClick={signUpLink}>
             Sign Up
           </Button>
         </div>
