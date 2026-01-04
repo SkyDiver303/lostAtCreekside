@@ -1,423 +1,504 @@
 import { motion } from "framer-motion";
 import "bootstrap/dist/css/bootstrap.min.css";
-import { Container, Row, Col, Button } from "react-bootstrap";
+import { Container, Row, Col } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
-import { BiAbacus } from "react-icons/bi";
 import { MdAccountCircle } from "react-icons/md";
 import { SiGoogleforms } from "react-icons/si";
 import { IoMdNotificationsOutline } from "react-icons/io";
-import { FaCheckCircle } from "react-icons/fa";
-import { FaArrowRight } from "react-icons/fa";
+import { FaCheckCircle, FaArrowRight, FaSearch, FaClipboardList } from "react-icons/fa";
+import { HiOutlineDocumentSearch, HiOutlineClipboardList, HiOutlineBell, HiOutlineBadgeCheck } from "react-icons/hi";
+
 const Home = () => {
-  const fadeIn = {
-    hidden: { opacity: 0, y: 50 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.8 } },
-  };
   const navigate = useNavigate();
-  const signUp = () => {
-    navigate("/sign-up");
+
+  const fadeInUp = {
+    hidden: { opacity: 0, y: 40 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } },
   };
-  const database = () => {
-    navigate("/database");
+
+  const staggerContainer = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: { staggerChildren: 0.15 }
+    }
   };
-  const lostItemSubmission = () => {
-    navigate("/lost-item-submission");
-  };
-  const buttonActions = {
-    database: database,
-    lostItemSubmission: lostItemSubmission,
-  };
+
   return (
     <div className="main-content">
-      {/* HERO SECTION WITH WAVE */}
-      <section
-        className="hero-section position-relative overflow-hidden d-flex align-items-center"
-        style={{
-          backgroundImage: "url('../images/creekbuilding.jpg')",
-          backgroundSize: "cover",
-          backgroundPosition: "center center",
-          backgroundAttachment: "fixed",
-          backgroundRepeat: "no-repeat",
-          minHeight: "70vh",
-          color: "white",
-        }}
-      >
-        {/* Dark overlay with fade-in animation */}
-        <motion.div
-          className="position-absolute w-100 h-100 top-0 start-0"
-          style={{ background: "rgba(0, 0, 0, 0.4)" }}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1 }}
+      {/* ═══════════════════════════════════════════════════════════════════════
+          HERO SECTION
+          ═══════════════════════════════════════════════════════════════════════ */}
+      <section className="hero-section">
+        {/* Background Image */}
+        <div
+          className="hero-background"
+          style={{ backgroundImage: "url('../images/creekbuilding.jpg')" }}
         />
 
-        {/* Content with fade-in */}
+        {/* Gradient Overlay */}
+        <div className="hero-overlay" />
+
+        {/* Decorative Pattern */}
+        <div className="hero-pattern" />
+
+        {/* Floating Accent Shapes */}
+        <div className="hero-shapes">
+          <div className="hero-shape hero-shape-1" />
+          <div className="hero-shape hero-shape-2" />
+        </div>
+
+        {/* Hero Content */}
         <motion.div
+          className="hero-content"
           initial="hidden"
           animate="visible"
-          variants={fadeIn}
-          className="position-relative text-center container"
-          style={{ marginTop: "-60px" }}
+          variants={staggerContainer}
         >
-          <h1 className="display-4 mb-3">LOST AT CREEKSIDE</h1>
-          <p className="lead">Finding Your Lost Items At school</p>
-          <button className="btn btn-outline-light" onClick={signUp}>
-            Sign Up
-          </button>
+          {/* Badge */}
+          <motion.div className="hero-badge" variants={fadeInUp}>
+            <span className="hero-badge-text">Creekside High School</span>
+          </motion.div>
+
+          {/* Title */}
+          <motion.h1 className="hero-title" variants={fadeInUp}>
+            Never Lose Your
+            <br />
+            <span className="hero-title">Belongings</span> Again
+          </motion.h1>
+
+          {/* Subtitle */}
+          <motion.p className="hero-subtitle" variants={fadeInUp}>
+            The official lost and found platform for Creekside students.
+            Report lost items, find what you're missing, and reconnect with your belongings.
+          </motion.p>
+
+          {/* Buttons */}
+          <motion.div className="hero-buttons" variants={fadeInUp}>
+            <button
+              className="btn-lac btn-lac-accent btn-lac-lg"
+              onClick={() => navigate("/sign-up")}
+            >
+              Get Started
+              <FaArrowRight />
+            </button>
+            <button
+              className="btn-lac btn-lac-ghost btn-lac-lg"
+              onClick={() => navigate("/database")}
+            >
+              Browse Database
+            </button>
+          </motion.div>
+
+          {/* Stats */}
+          <motion.div className="hero-stats" variants={fadeInUp}>
+            <div className="hero-stat">
+              <div className="hero-stat-value">690+</div>
+              <div className="hero-stat-label">Items Found</div>
+            </div>
+            <div className="hero-stat">
+              <div className="hero-stat-value">670+</div>
+              <div className="hero-stat-label">Students</div>
+            </div>
+            <div className="hero-stat">
+              <div className="hero-stat-value">100%</div>
+              <div className="hero-stat-label">Recovery Rate</div>
+            </div>
+          </motion.div>
         </motion.div>
 
-        {/* WHITE CURVED WAVE AT BOTTOM */}
-        <div className="position-absolute bottom-0 start-0 w-100">
+        {/* Wave Transition */}
+        <div className="hero-wave">
           <svg
-            viewBox="0 0 1440 280"
+            viewBox="0 0 1440 120"
             preserveAspectRatio="none"
-            style={{ width: "100%", height: "200px", display: "block" }}
+            xmlns="http://www.w3.org/2000/svg"
           >
-            <path
-              fill="#f8f9fa"
-              d="
-          M0,170
-          C360,270 720,70 1080,170
-          C1440,270 1440,270 1440,280
-          L1440,280
-          L0,280
-          Z
-        "
-            />
+            <path d="M0,40 C320,100 420,20 720,60 C1020,100 1200,20 1440,60 L1440,120 L0,120 Z" />
           </svg>
         </div>
       </section>
 
-      {/* Apply and Post Box */}
-      <section className="apply-post-box py-5">
+      {/* ═══════════════════════════════════════════════════════════════════════
+          FEATURE CARDS SECTION
+          ═══════════════════════════════════════════════════════════════════════ */}
+      <section className="features-section">
         <Container>
-          <Row className="justify-content-center">
-            {[
-              {
-                title: "Lost And Found Database",
-                img: "../images/databasebla.png",
-                button: "database",
-              },
-              {
-                title: "Submit Item",
-                img: "../images/lostimgbla.png",
-                button: "lostItemSubmission",
-              },
-            ].map((box, index) => (
-              <Col md={6} key={index} className="mb-4">
-                <motion.div
-                  className="apply-post-box hover-zoom"
-                  style={{
-                    backgroundImage: `url(${box.img})`,
-                    backgroundSize: "cover",
-                    backgroundPosition: "center",
-                    height: "400px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    position: "relative",
-                    overflow: "hidden",
-                  }}
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.6, delay: index * 0.2 }}
-                >
-                  <div className="box-overlay"></div>
-                  <div className="box-content text-center">
-                    <h4 className="text-white">{box.title}</h4>
-                    <button
-                      className="btn btn-outline-light"
-                      onClick={() => buttonActions[box.button]()}
-                    >
-                      Learn More
-                    </button>
-                  </div>
-                </motion.div>
-              </Col>
-            ))}
-          </Row>
+          <motion.div
+            className="section-header"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-50px" }}
+            variants={fadeInUp}
+          >
+            <h2>How Can We Help?</h2>
+            <div className="divider-lac" />
+            <p>
+              Choose what you need - whether you've lost something or found an item that belongs to someone else.
+            </p>
+          </motion.div>
+
+          <motion.div
+            className="feature-grid"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-50px" }}
+            variants={staggerContainer}
+          >
+            {/* Database Card */}
+            <motion.div
+              className="feature-card"
+              variants={fadeInUp}
+              onClick={() => navigate("/database")}
+            >
+              <div className="feature-card-icon" style={{ background: '#6b7280 0%' }}>
+                <FaSearch />
+              </div>
+              <h3 className="feature-card-title">Search Database</h3>
+              <p className="feature-card-description">
+                Browse through all reported lost and found items.
+                Filter by type, color, location, and date to find what you're looking for.
+              </p>
+              <span className="feature-card-link">
+                Explore Items <FaArrowRight />
+              </span>
+            </motion.div>
+
+            {/* Report Lost Card */}
+            <motion.div
+              className="feature-card"
+              variants={fadeInUp}
+              onClick={() => navigate("/lost-item-submission")}
+            >
+              <div className="feature-card-icon">
+                <FaClipboardList />
+              </div>
+              <h3 className="feature-card-title">Report Lost Item</h3>
+              <p className="feature-card-description">
+                Lost something at school? Submit a detailed report and we'll help you track it down.
+                Get notified when there's a match.
+              </p>
+              <span className="feature-card-link">
+                Report Now <FaArrowRight />
+              </span>
+            </motion.div>
+
+            {/* Report Found Card */}
+            <motion.div
+              className="feature-card"
+              variants={fadeInUp}
+              onClick={() => navigate("/found-item-submission")}
+            >
+              <div className="feature-card-icon" style={{ background: '#38a169 0%' }}>
+                <FaCheckCircle />
+              </div>
+              <h3 className="feature-card-title">Submit Found Item</h3>
+              <p className="feature-card-description">
+                Found something that isn't yours? Help a fellow student by reporting it.
+                Be a hero in someone's day!
+              </p>
+              <span className="feature-card-link">
+                Submit Item <FaArrowRight />
+              </span>
+            </motion.div>
+          </motion.div>
         </Container>
       </section>
 
-      <motion.section
-        className="py-5 bg-light"
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: "-100px" }}
-        variants={fadeIn}
-      >
+      {/* ═══════════════════════════════════════════════════════════════════════
+          HOW IT WORKS SECTION
+          ═══════════════════════════════════════════════════════════════════════ */}
+      <section className="process-section">
         <Container>
-          {/* Intro Row: Image left, text right */}
-          <Row className="align-items-center mb-5">
-            <Col md={6} className="order-md-1">
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                {" "}
-                <img
-                  src={"../images/boxboxbla.png"}
-                  alt={"Image of a box"}
-                  width="400"
-                  height="323"
-                  class="border: 5px solid black;"
-                />{" "}
-              </div>
-            </Col>
-            <Col md={6} className="order-md-2">
-              <h2 className="mb-4">Our Simple Recovery Process</h2>
-              <p className="lead">
-                Lost something at Creekside? Our platform makes it easy to
-                report, match, and recover your items quickly and securely.
+          <motion.div
+            className="process-header"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-50px" }}
+            variants={fadeInUp}
+          >
+            <p className="process-header-label">Simple Process</p>
+            <h2>How It Works</h2>
+            <div className="divider-lac" />
+          </motion.div>
+
+          {/* Intro Section */}
+          <motion.div
+            className="process-intro"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-50px" }}
+            variants={fadeInUp}
+          >
+            <div className="process-intro-image">
+              <img
+                src="../images/boxboxbla.png"
+                alt="Lost and Found Box"
+              />
+            </div>
+            <div className="process-intro-text">
+              <h3>Our Simple Recovery Process</h3>
+              <p>
+                Lost something at Creekside? Our platform makes it easy to report,
+                match, and recover your items quickly and securely.
               </p>
-              <p className="lead">
+              <p>
                 Follow the simple steps below to get started — no complicated
                 forms or waiting in line at the office.
               </p>
-            </Col>
-          </Row>
+            </div>
+          </motion.div>
 
-          {/* Zig-zag Steps with Center Line */}
-          <br></br>
-          <h1 className="text-center mb-5">What Happens If My Item Is Lost?</h1>
-          <div className="position-relative">
-            {/* Center vertical line (hidden on mobile) */}
-            <div
-              className="d-none d-md-block position-absolute top-0 start-50 translate-middle-x"
-              style={{
-                width: "4px",
-                height: "100%",
-                background:
-                  "linear-gradient(to bottom, #ddd 50%, transparent 50%)",
-                backgroundSize: "100% 40px",
-                zIndex: 1,
-              }}
-            />
+          {/* Steps */}
+          <div className="process-steps">
+            <div className="process-timeline d-none d-md-block" />
 
-            {/* Step 1: Left */}
-            <Row className="align-items-center mb-5">
-              <Col md={5}>
-                <motion.div
-                  className="d-flex align-items-center"
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true }}
-                  variants={fadeIn}
-                  transition={{ delay: 0.2 }}
-                >
-                  <div
-                    className="flex-shrink-0 d-flex align-items-center justify-content-center rounded-circle bg-white shadow"
-                    style={{
-                      width: "120px",
-                      height: "120px",
-                      border: "4px solid #a30f0f",
-                      zIndex: 2,
-                    }}
-                  >
-                    <MdAccountCircle size={60} color="#a30f0f" />
-                  </div>
-                  <div className="ms-4">
-                    <h4 className="mb-1">1. Sign Up</h4>
-                    <p className="mb-0">Create your free account in seconds</p>
-                  </div>
-                </motion.div>
-              </Col>
-              <Col md={7} /> {/* Empty spacer */}
-            </Row>
+            {/* Step 1 */}
+            <motion.div
+              className="process-step"
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              variants={fadeInUp}
+            >
+              <div className="process-step-content">
+                <p className="process-step-number">Step 01</p>
+                <h4 className="process-step-title">Create Account</h4>
+                <p className="process-step-description">
+                  Sign up with your email in seconds. Your account helps us notify you when items match.
+                </p>
+              </div>
+              <div className="process-step-icon">
+                <MdAccountCircle size={36} color="" />
+              </div>
+              <div className="process-step-content d-none d-md-block" />
+            </motion.div>
 
-            {/* Step 2: Right */}
-                       <Row className="align-items-center mb-5 flex-row-reverse" >
-              <Col md={5}>
-                <motion.div
-                  className="d-flex align-items-center"
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true }}
-                  variants={fadeIn}
-                  transition={{ delay: 0.2 }}
-                >
-                  <div
-                    className="flex-shrink-0 d-flex align-items-center justify-content-center rounded-circle bg-white shadow"
-                    style={{
-                      width: "120px",
-                      height: "120px",
-                      border: "4px solid #a30f0f",
-                      zIndex: 2,
-                    }}
-                  >
-                    <SiGoogleforms size={60} color="#a30f0f" />
-                  </div>
-                  <div className="ms-4">
-                    <h4 className="mb-1">2. Submission</h4>
-                    <p className="mb-0">Report your lost item with details and photos</p>
-                  </div>
-                </motion.div>
-              </Col>
-              <Col md={7} /> {/* Empty spacer */}
-            </Row>
+            {/* Step 2 */}
+            <motion.div
+              className="process-step"
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              variants={fadeInUp}
+            >
+              <div className="process-step-content d-none d-md-block" />
+              <div className="process-step-icon">
+                <SiGoogleforms size={32} color="" />
+              </div>
+              <div className="process-step-content">
+                <p className="process-step-number">Step 02</p>
+                <h4 className="process-step-title">Submit Report</h4>
+                <p className="process-step-description">
+                  Fill out a quick form with item details and photos. The more detail, the better the match.
+                </p>
+              </div>
+            </motion.div>
 
+            {/* Step 3 */}
+            <motion.div
+              className="process-step"
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              variants={fadeInUp}
+            >
+              <div className="process-step-content">
+                <p className="process-step-number">Step 03</p>
+                <h4 className="process-step-title">Get Notified</h4>
+                <p className="process-step-description">
+                  Receive instant notifications when someone reports finding your item or a match is found.
+                </p>
+              </div>
+              <div className="process-step-icon">
+                <IoMdNotificationsOutline size={36} color="" />
+              </div>
+              <div className="process-step-content d-none d-md-block" />
+            </motion.div>
 
-            {/* Step 3: Left */}
-            <Row className="align-items-center mb-5">
-              <Col md={5}>
-                <motion.div
-                  className="d-flex align-items-center"
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true }}
-                  variants={fadeIn}
-                  transition={{ delay: 0.6 }}
-                >
-                  <div
-                    className="flex-shrink-0 d-flex align-items-center justify-content-center rounded-circle bg-white shadow"
-                    style={{
-                      width: "120px",
-                      height: "120px",
-                      border: "4px solid #a30f0f",
-                      zIndex: 2,
-                    }}
-                  >
-                    <IoMdNotificationsOutline size={60} color="#a30f0f" />
-                  </div>
-                  <div className="ms-4">
-                    <h4 className="mb-1">3. Wait for Match</h4>
-                    <p className="mb-0">
-                      Get notified instantly when someone finds it
-                    </p>
-                  </div>
-                </motion.div>
-              </Col>
-              <Col md={7} />
-            </Row>
-
-            {/* Step 4: Right */}
-           <Row className="align-items-center mb-5 flex-row-reverse" >
-              <Col md={5}>
-                <motion.div
-                  className="d-flex align-items-center"
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true }}
-                  variants={fadeIn}
-                  transition={{ delay: 0.2 }}
-                >
-                  <div
-                    className="flex-shrink-0 d-flex align-items-center justify-content-center rounded-circle bg-white shadow"
-                    style={{
-                      width: "120px",
-                      height: "120px",
-                      border: "4px solid #a30f0f",
-                      zIndex: 2,
-                    }}
-                  >
-                    <FaCheckCircle size={60} color="#a30f0f" />
-                  </div>
-                  <div className="ms-4">
-                    <h4 className="mb-1">4. Retrieve</h4>
-                    <p className="mb-0">Coordinate pickup and get your item back!</p>
-                  </div>
-                </motion.div>
-              </Col>
-              <Col md={7} /> {/* Empty spacer */}
-            </Row>
-
+            {/* Step 4 */}
+            <motion.div
+              className="process-step"
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              variants={fadeInUp}
+            >
+              <div className="process-step-content d-none d-md-block" />
+              <div className="process-step-icon">
+                <FaCheckCircle size={32} color="" />
+              </div>
+              <div className="process-step-content">
+                <p className="process-step-number">Step 04</p>
+                <h4 className="process-step-title">Retrieve Item</h4>
+                <p className="process-step-description">
+                  Coordinate with the finder or office to pick up your item. Simple and secure!
+                </p>
+              </div>
+            </motion.div>
           </div>
         </Container>
-      </motion.section>
+      </section>
 
-      {/* Success Stories Section */}
-      <section
-        className="success-stories-section py-5"
-        style={{ backgroundColor: "#ffff" }}
-      >
+      {/* ═══════════════════════════════════════════════════════════════════════
+          TESTIMONIALS SECTION
+          ═══════════════════════════════════════════════════════════════════════ */}
+      <section className="testimonials-section">
         <Container>
-          <motion.h2
-            className="text-center mb-3"
+          <motion.div
+            className="testimonials-header"
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true }}
-            variants={fadeIn}
-            style={{ fontWeight: "bold" }}
+            viewport={{ once: true, margin: "-50px" }}
+            variants={fadeInUp}
           >
-            Success Stories
-          </motion.h2>
-          <Row>
+            <h2>Success Stories</h2>
+            <div className="divider-lac" />
+            <p className="text-lead" style={{ maxWidth: '700px', margin: '0 auto' }}>
+              See what students and staff have to say about Lost At Creekside.
+            </p>
+          </motion.div>
+
+          <motion.div
+            className="testimonials-grid"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-50px" }}
+            variants={staggerContainer}
+          >
             {[
               {
                 name: "Sergio Perez",
-                role: "Administrator ",
-                quote:
-                  "This has helped plenty of students find their lost items!",
+                role: "Administrator",
+                quote: "This has helped plenty of students find their lost items! The system is intuitive and saves us so much time.",
                 img: "../images/perezbla.jpg",
               },
               {
                 name: "Colten Herta",
                 role: "Student",
-                quote:
-                  "Without this I would have never found my lost backpack!",
+                quote: "Without this I would have never found my lost backpack! Posted it and got a match within a day.",
                 img: "../images/coltenbla.jpg",
               },
               {
                 name: "Oliver Neiman",
                 role: "Student",
-                quote: "This saved me from losing my laptop forever!",
+                quote: "This saved me from losing my laptop forever! Someone found it and I got notified immediately.",
                 img: "../images/oliverbla.jpg",
               },
             ].map((story, index) => (
-              <Col md={4} key={index} className="mb-4">
-                <motion.div
-                  className="story-card text-center p-4"
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true }}
-                  variants={fadeIn}
-                  transition={{ delay: index * 0.2 }}
-                >
+              <motion.div
+                key={index}
+                className="testimonial-card"
+                variants={fadeInUp}
+              >
+                <p className="testimonial-content">"{story.quote}"</p>
+                <div className="testimonial-author">
                   <img
                     src={story.img}
                     alt={story.name}
-                    className="story-img mb-3"
+                    className="testimonial-avatar"
                   />
-                  <h6 style={{ color: "#a30f0f" }}>{story.name}</h6>
-                  <p className="text-muted">{story.role}</p>
-                  <p>"{story.quote}"</p>
-                </motion.div>
-              </Col>
+                  <div className="testimonial-info">
+                    <h5 className="testimonial-name">{story.name}</h5>
+                    <p className="testimonial-role">{story.role}</p>
+                  </div>
+                </div>
+              </motion.div>
             ))}
-          </Row>
+          </motion.div>
         </Container>
       </section>
 
-      {/* Impact Section */}
-      <motion.section
-        className="impact-section text-white text-center py-6"
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true }}
-        variants={fadeIn}
-      >
+      {/* ═══════════════════════════════════════════════════════════════════════
+          IMPACT SECTION
+          ═══════════════════════════════════════════════════════════════════════ */}
+      <section className="impact-section">
+        <div className="impact-pattern" />
         <Container>
-          <h2 className="mb-5">Our Impact</h2>
-          <Row>
-            <Col md={4}>
-              <h4>500+</h4>
-              <p>Objects Found</p>
-            </Col>
-            <Col md={4}>
-              <h4>1000+</h4>
-              <p>Objects Submitted</p>
-            </Col>
-            <Col md={4}>
-              <h4>670+</h4>
-              <p>Students Registered</p>
-            </Col>
-          </Row>
+          <div className="impact-content">
+            <motion.div
+              className="impact-header"
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: "-50px" }}
+              variants={fadeInUp}
+            >
+              <h2>Our Impact</h2>
+              <p>Making a difference at Creekside, one item at a time.</p>
+            </motion.div>
+
+            <motion.div
+              className="impact-grid"
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: "-50px" }}
+              variants={staggerContainer}
+            >
+              <motion.div className="impact-stat" variants={fadeInUp}>
+                <div className="impact-stat-icon">
+                  <HiOutlineBadgeCheck size={28}  color="#ffff"/>
+                </div>
+                <div className="impact-stat-value">690+</div>
+                <div className="impact-stat-label">Items Recovered</div>
+              </motion.div>
+
+              <motion.div className="impact-stat" variants={fadeInUp}>
+                <div className="impact-stat-icon">
+                  <HiOutlineClipboardList size={28} color="#ffff"/>
+                </div>
+                <div className="impact-stat-value">1590+</div>
+                <div className="impact-stat-label">Reports Submitted</div>
+              </motion.div>
+
+              <motion.div className="impact-stat" variants={fadeInUp}>
+                <div className="impact-stat-icon">
+                  <MdAccountCircle size={28} color="#ffff"/>
+                </div>
+                <div className="impact-stat-value">670+</div>
+                <div className="impact-stat-label">Registered Users</div>
+              </motion.div>
+            </motion.div>
+          </div>
         </Container>
-      </motion.section>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════════════
+          CTA SECTION
+          ═══════════════════════════════════════════════════════════════════════ */}
+      <section className="cta-section">
+        <Container>
+          <motion.div
+            className="cta-card"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-50px" }}
+            variants={fadeInUp}
+          >
+            <div className="cta-content">
+              <h2 className="cta-title">Ready to Find What You Lost?</h2>
+              <p className="cta-description">
+                Join hundreds of Creekside students already using our platform.
+                Sign up today and never lose track of your belongings again.
+              </p>
+              <div className="cta-buttons">
+                <button
+                  className="btn-lac btn-lac-primary btn-lac-lg"
+                  onClick={() => navigate("/sign-up")}
+                >
+                  Create Free Account
+                  <FaArrowRight />
+                </button>
+                <button
+                  className="btn-lac btn-lac-outline btn-lac-lg"
+                  onClick={() => navigate("/help")}
+                >
+                  Learn More
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        </Container>
+      </section>
     </div>
   );
 };

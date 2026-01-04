@@ -14,7 +14,13 @@ import {
   query,
   where,
   onSnapshot,
-  deleteDoc
+  deleteDoc,
+  limit,
+  orderBy,
+  startAfter,
+  endBefore,
+  limitToLast,
+  getCountFromServer
 } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
 
 import {
@@ -76,5 +82,11 @@ export {
   uploadBytes,
   getDownloadURL,
   onSnapshot,
-  deleteDoc
+  deleteDoc,
+  limit,
+  orderBy,
+  startAfter,
+  endBefore,
+  limitToLast,
+  getCountFromServer
 };

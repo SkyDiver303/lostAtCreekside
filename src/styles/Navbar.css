@@ -1,48 +1,337 @@
-.navbar-brand img {
-    height: 55px;
+/* ═══════════════════════════════════════════════════════════════════════════
+   NAVBAR - Lost At Creekside
+   Modern glass-morphism navigation with refined interactions
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Main Navbar Container
+   ───────────────────────────────────────────────────────────────────────────── */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: var(--z-fixed);
+  padding: var(--space-3) var(--space-6);
+  background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);
+  box-shadow: 0 4px 30px rgba(26, 54, 93, 0.15);
+  transition: all var(--transition-base);
 }
 
-.navbar {
-    background-color: #a30f0f;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 20px;
-    z-index: 1000;
+/* Scrolled state - more compact */
+.navbar.scrolled {
+  padding: var(--space-2) var(--space-6);
+  background: rgba(26, 54, 93, 0.98);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Logo / Brand
+   ───────────────────────────────────────────────────────────────────────────── */
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  text-decoration: none !important;
+}
+
+.navbar-brand img {
+  height: 50px;
+  transition: transform var(--transition-base);
+}
+
+.navbar-brand:hover img {
+  transform: scale(1.05);
+}
+
+.navbar-brand-text {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--text-lg);
+  color: var(--color-white);
+  letter-spacing: -0.02em;
+  display: none;
+}
+
+@media (min-width: 992px) {
+  .navbar-brand-text {
+    display: block;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Navigation Links
+   ───────────────────────────────────────────────────────────────────────────── */
+.navbar-nav {
+  gap: var(--space-1);
 }
 
 .navbar-nav .nav-link {
-    color: #fff;
-    font-weight: bold;
-    margin-right: 20px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--text-sm);
+  color: rgba(255, 255, 255, 0.9) !important;
+  padding: var(--space-2) var(--space-4) !important;
+  border-radius: var(--radius-lg);
+  position: relative;
+  transition: all var(--transition-base);
+  text-decoration: none !important;
+}
+
+.navbar-nav .nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%) scaleX(0);
+  width: calc(100% - var(--space-8));
+  height: 2px;
+  background: var(--color-accent);
+  border-radius: var(--radius-full);
+  transition: transform var(--transition-base);
 }
 
 .navbar-nav .nav-link:hover {
-    color: #ccc;
+  color: var(--color-white) !important;
+  background: rgba(255, 255, 255, 0.1);
 }
 
-.login-btn {
-    background-color: #fff;
-    color: #000;
-    border-radius: 20px;
-    padding: 5px 15px;
-    font-weight: bold;
+.navbar-nav .nav-link:hover::after {
+  transform: translateX(-50%) scaleX(1);
 }
 
-.offcanvas-header img {
-    height: 40px;
+.navbar-nav .nav-link.active {
+  color: var(--color-white) !important;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.navbar-nav .nav-link.active::after {
+  transform: translateX(-50%) scaleX(1);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Dropdown Menu
+   ───────────────────────────────────────────────────────────────────────────── */
+.navbar .dropdown-toggle::after {
+  margin-left: var(--space-2);
+  transition: transform var(--transition-fast);
+}
+
+.navbar .dropdown-toggle[aria-expanded="true"]::after {
+  transform: rotate(180deg);
+}
+
+.navbar .dropdown-menu {
+  background: var(--color-white);
+  border: none;
+  border-radius: var(--radius-xl) !important;
+  box-shadow: var(--shadow-xl);
+  padding: var(--space-2);
+  margin-top: var(--space-2) !important;
+  min-width: 200px;
+  animation: dropdownFadeIn 0.2s ease-out;
+}
+
+@keyframes dropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.navbar .dropdown-item {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--text-sm);
+  color: var(--color-gray-700);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  transition: all var(--transition-fast);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.navbar .dropdown-item:hover {
+  background: var(--color-gray-100);
+  color: var(--color-primary);
+  transform: translateX(4px);
+}
+
+.navbar .dropdown-item::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.navbar .dropdown-item:hover::before {
+  opacity: 1;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Notification Icon
+   ───────────────────────────────────────────────────────────────────────────── */
+.nav-notification {
+  position: relative;
+}
+
+.nav-notification img {
+  width: 38px;
+  height: 38px;
+  transition: transform var(--transition-base);
+}
+
+.nav-notification:hover img {
+  transform: scale(1.1);
+}
+
+.notification-badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  background: var(--color-accent);
+  border-radius: 50%;
+  border: 2px solid var(--color-primary);
+  animation: pulse 2s infinite;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Auth Buttons (Sign In / Sign Up)
+   ───────────────────────────────────────────────────────────────────────────── */
+.nav-auth-btn {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--text-sm);
+  padding: var(--space-2) var(--space-5) !important;
+  border-radius: var(--radius-lg);
+  transition: all var(--transition-base);
+  text-decoration: none !important;
+}
+
+.nav-auth-btn-outline {
+  color: var(--color-white) !important;
+  background: transparent;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+}
+
+.nav-auth-btn-outline:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+.nav-auth-btn-solid {
+  color: var(--color-primary) !important;
+  background: var(--color-white);
+  border: 2px solid var(--color-white);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.nav-auth-btn-solid:hover {
+  background: var(--color-cream);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Mobile Toggle Button
+   ───────────────────────────────────────────────────────────────────────────── */
+.navbar-toggler {
+  border: none;
+  padding: var(--space-2);
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.1);
+  transition: all var(--transition-fast);
+}
+
+.navbar-toggler:focus {
+  box-shadow: none;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.navbar-toggler-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='3' y1='6' x2='21' y2='6'/%3E%3Cline x1='3' y1='12' x2='21' y2='12'/%3E%3Cline x1='3' y1='18' x2='21' y2='18'/%3E%3C/svg%3E");
+  width: 24px;
+  height: 24px;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Mobile Offcanvas Menu
+   ───────────────────────────────────────────────────────────────────────────── */
+.offcanvas {
+  background: var(--color-white);
+  max-width: 320px;
+}
+
+.offcanvas-header {
+  padding: var(--space-4) var(--space-6);
+  border-bottom: 1px solid var(--color-gray-200);
 }
 
 .offcanvas-body {
-    background-color: #f8f9fa;
+  padding: var(--space-4) var(--space-4);
+  background: var(--color-cream);
+}
+
+.offcanvas-body .navbar-nav {
+  gap: var(--space-2);
 }
 
 .offcanvas-body .nav-link {
-    color: #000;
-    font-weight: bold;
-    font-size: 1.1rem;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--text-base);
+  color: var(--color-gray-800) !important;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  transition: all var(--transition-fast);
+}
+
+.offcanvas-body .nav-link:hover {
+  background: var(--color-white);
+  color: var(--color-primary) !important;
+  transform: translateX(4px);
+}
+
+.offcanvas-body .nav-divider {
+  height: 1px;
+  background: var(--color-gray-200);
+  margin: var(--space-4) 0;
+}
+
+/* Mobile auth buttons */
+.offcanvas-body .nav-auth-mobile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-gray-200);
+}
+
+.offcanvas-body .nav-auth-mobile .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Close Button
+   ───────────────────────────────────────────────────────────────────────────── */
+.btn-close {
+  opacity: 0.6;
+  transition: opacity var(--transition-fast);
+}
+
+.btn-close:hover {
+  opacity: 1;
 }

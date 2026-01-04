@@ -18,6 +18,8 @@ import ProtectedRoute from "./pages/ProtectedRoute.jsx";
 import Unauthorized from "./pages/unauthorized.jsx";
 import Admin from "./pages/Admin.jsx";
 import AdminProtectedRoute from "./pages/AdminProtectedRoute.jsx";
+import "./styles/design-system.css";
+import "./styles/index.css";
 import "./styles/Navbar.css";
 import "./styles/home.css";
 

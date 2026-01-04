@@ -1,12 +1,12 @@
 // src/pages/Account.jsx
-import React, { useEffect, useState,useMemo } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { Container, Row, Col, Button, Card, Form } from "react-bootstrap";
 import { getAuth, onAuthStateChanged } from "../firebase.js";
 import { doc, getDoc } from "../firebase.js";
 import { db } from "../firebase.js";
-import { listenToItems } from "../utils/database";
+import { listenToUserItems, listenToApprovedItems } from "../utils/database";
 import { formatDate } from "../utils/formatDate";
 import { useNavigate } from "react-router-dom";
 import AutocompleteInput from "../utils/AutoComplete.jsx";
@@ -18,7 +18,8 @@ const Account = () => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [userName, setUserName] = useState("Guest");
   const [loading, setLoading] = useState(true);
-  const [items, setItems] = useState([]);
+  const [userItems, setUserItems] = useState([]); // User's own items
+  const [approvedItems, setApprovedItems] = useState([]); // Public approved items
   const [searchQuery, setSearchQuery] = useState("");
   const [showMineOnly, setShowMineOnly] = useState(false);
   const entriesPerPage = 3;
@@ -33,65 +34,80 @@ const Account = () => {
     }
   };
 
-  // ── Auth listener ──────────────────────────────────────────────────────────
-  useEffect(() => {
+  // Auth listener
+   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      if (currentUser) {
-        setUser(currentUser);
-        localStorage.setItem("loggedInUserId", currentUser.uid);
-
-        const docRef = doc(db, "users", currentUser.uid);
-        try {
-          const docSnap = await getDoc(docRef);
-          if (docSnap.exists()) {
-            const userData = docSnap.data();
-            setUserName(
-              userData.userFullName || currentUser.displayName || "User"
-            );
-            setIsAdmin(userData.userLevel === "admin");
-          }
-        } catch (error) {
-          console.error("Error fetching user document:", error);
-        }
-      } else {
+      if (!currentUser) {
         setUser(null);
         setUserName("Guest");
         setIsAdmin(false);
-        localStorage.removeItem("loggedInUserId");
+        setUserItems([]);
+        setLoading(false);
+        return;
       }
+
+      setUser(currentUser);
+      localStorage.setItem("loggedInUserId", currentUser.uid);
+
+      try {
+        const userRef = doc(db, "users", currentUser.uid);
+        const snap = await getDoc(userRef);
+
+        if (snap.exists()) {
+          const data = snap.data();
+          setUserName(
+            data.userFullName || currentUser.displayName || "User"
+          );
+          setIsAdmin(data.userLevel === "admin");
+        }
+      } catch (err) {
+        console.error("Failed to fetch user profile:", err);
+      }
+
       setLoading(false);
     });
 
     return () => unsubscribe();
   }, [auth]);
 
-  useEffect(() => {
-    const unsubscribe = listenToItems((fetchedItems) => {
-      setItems(fetchedItems); // store ALL items
+   useEffect(() => {
+    if (!user?.uid || loading) return;
+
+    const unsubscribe = listenToUserItems(user.uid, (items) => {
+      setUserItems(items ?? []);
     });
+
+    return () => unsubscribe();
+  }, [user?.uid, loading]);
+
+  // Fetch approved items for public view (optimized with limit)
+  useEffect(() => {
+    const unsubscribe = listenToApprovedItems(
+      (items) => {
+        setApprovedItems(items);
+      },
+      { maxItems: 50 } // Only need recent items for account page
+    );
 
     return () => unsubscribe();
   }, []);
 
-  // ── Stats (still public-only) ──────────────────────────────────────────────
-  const approvedItems = items.filter(
-    (item) => item.submissionStatus === "approved"
-  );
-
-  // ── Recent + Filters ───────────────────────────────────────────────────────
-  const visibleItems = showMineOnly
-    ? items.filter((item) => user && item.userId === user.uid) // ALL of mine (approved + not)
-    : approvedItems; // public view = approved only
-
-    const yourLostItems = items.filter(
-    (item) => item.itemStatus === "lost" && item.userId === user.uid
-  ).length
-  const totalItems = items.filter(
-    (item) => item.userId === user.uid
+  // Stats based on user's items
+  const yourLostItems = userItems.filter(
+    (item) => item.itemStatus === "lost"
   ).length;
-  const yourReviewedItems = items.filter(
-    (item) => item.submissionStatus === "pending" && item.userId === user.uid
+
+  const totalItems = userItems.length;
+  console.log(userItems)
+
+  const yourReviewedItems = userItems.filter(
+    (item) => item.submissionStatus === "pending"
   ).length;
+  console.log(yourReviewedItems)
+
+  // Visible items based on toggle
+  const visibleItems = showMineOnly ? userItems : approvedItems;
+
   const recentItems = [...visibleItems]
     .sort((a, b) => {
       const dateA = new Date(`${a.itemDate} ${a.itemTime || ""}`);
@@ -110,10 +126,11 @@ const Account = () => {
 
   const itemNames = useMemo(
     () =>
-      [...new Set(items.map((item) => item.itemName).filter(Boolean))].sort(),
-    [items]
+      [...new Set(visibleItems.map((item) => item.itemName).filter(Boolean))].sort(),
+    [visibleItems]
   );
-  // ── Pagination ─────────────────────────────────────────────────────────────
+
+  // Pagination
   const totalPages = Math.ceil(filteredItems.length / entriesPerPage);
   const indexOfLastEntry = currentPage * entriesPerPage;
   const indexOfFirstEntry = indexOfLastEntry - entriesPerPage;
@@ -130,6 +147,11 @@ const Account = () => {
   };
 
   const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
+
+  // Get display image URL - prefer thumbnail for list view
+  const getDisplayImageUrl = (item) => {
+    return item.itemThumbnailUrl || item.itemImageUrl || "../images/noItem.png";
+  };
 
   if (loading) {
     return (
@@ -161,42 +183,56 @@ const Account = () => {
       </motion.div>
 
       <div className="text-center py-4" >
-        <button className="btn btn-primary me-2 btn-lg" onClick={() => navigate("/database")}>
+        <button
+          className="btn btn-lg me-2"
+          style={{
+            background: 'linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-dark) 100%)',
+            color: 'white',
+            border: 'none',
+            borderRadius: 'var(--radius-lg)',
+            padding: 'var(--space-3) var(--space-6)',
+          }}
+          onClick={() => navigate("/database")}
+        >
           Database
         </button>
         {isAdmin && (
-              <button className="btn btn-outline-primary me-2 btn-lg"  onClick={() => navigate("/admin")}>
-          Admin
-        </button>)}
-        
+          <button
+            className="btn btn-lg"
+            style={{
+              background: 'transparent',
+              color: 'var(--color-accent)',
+              border: '2px solid var(--color-accent)',
+              borderRadius: 'var(--radius-lg)',
+              padding: 'var(--space-3) var(--space-6)',
+            }}
+            onClick={() => navigate("/admin")}
+          >
+            Admin
+          </button>
+        )}
       </div>
 
       {/* Stats */}
       <Container className="my-5">
         <Row className="g-4">
           <Col md={4}>
-            <Card className="text-center primary-border  shadow-sm">
-              <Card.Body>
-                <Card.Title>Your Lost Items</Card.Title>
-                <h2 className="text-primary">{yourLostItems}</h2>
-              </Card.Body>
-            </Card>
+            <div className="stat-card stat-card-primary">
+              <p className="stat-card-title">Your Lost Items</p>
+              <h2 className="stat-card-value stat-card-value-primary">{yourLostItems}</h2>
+            </div>
           </Col>
           <Col md={4}>
-            <Card className="text-center border-success shadow-sm">
-              <Card.Body>
-                <Card.Title>Your Total Items</Card.Title>
-                <h2 className="text-success">{totalItems}</h2>
-              </Card.Body>
-            </Card>
+            <div className="stat-card stat-card-success">
+              <p className="stat-card-title">Your Total Items</p>
+              <h2 className="stat-card-value stat-card-value-success">{totalItems}</h2>
+            </div>
           </Col>
           <Col md={4}>
-            <Card className="text-center border-warning shadow-sm">
-              <Card.Body>
-                <Card.Title>Your Items Under Review</Card.Title>
-                <h2 className="text-warning">{yourReviewedItems}</h2>
-              </Card.Body>
-            </Card>
+            <div className="stat-card stat-card-warning">
+              <p className="stat-card-title">Pending Review</p>
+              <h2 className="stat-card-value stat-card-value-warning">{yourReviewedItems}</h2>
+            </div>
           </Col>
         </Row>
       </Container>
@@ -220,9 +256,17 @@ const Account = () => {
               setShowMineOnly(!showMineOnly);
               setCurrentPage(1);
             }}
-            className={`btn ${
-              showMineOnly ? "btn-primary" : "btn-outline-secondary"
-            }`}
+            style={{
+              background: showMineOnly
+                ? 'linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-dark) 100%)'
+                : 'transparent',
+              color: showMineOnly ? 'white' : 'var(--color-gray-600)',
+              border: showMineOnly ? 'none' : '2px solid var(--color-gray-300)',
+              borderRadius: 'var(--radius-lg)',
+              padding: 'var(--space-2) var(--space-4)',
+              fontFamily: 'var(--font-display)',
+              fontWeight: 500,
+            }}
           >
             My Posts
           </button>
@@ -258,11 +302,16 @@ const Account = () => {
                   >
                     <Card.Img
                       variant="top"
-                      src={item.itemImage || "../images/noItem.png"}
+                      src={getDisplayImageUrl(item)}
                       alt={item.itemName}
                       style={{
                         height: "200px",
                         objectFit: "cover",
+                        backgroundColor: "#f0f0f0",
+                      }}
+                      loading="lazy"
+                      onError={(e) => {
+                        e.target.src = "../images/noItem.png";
                       }}
                     />
                     <Card.Body>
@@ -280,14 +329,22 @@ const Account = () => {
                         </div>
                       </Card.Text>
                       <button
-                        className="btn btn-outline-primary"
-                        size="sm"
+                        style={{
+                          background: 'transparent',
+                          color: 'var(--color-accent)',
+                          border: '2px solid var(--color-accent)',
+                          borderRadius: 'var(--radius-lg)',
+                          padding: 'var(--space-2) var(--space-4)',
+                          fontFamily: 'var(--font-display)',
+                          fontWeight: 500,
+                          fontSize: 'var(--text-sm)',
+                        }}
                         onClick={(e) => {
                           e.stopPropagation();
                           window.location.href = `/item/${item.id}`;
                         }}
                       >
-                        View & Claim
+                        View Details
                       </button>
                     </Card.Body>
                   </Card>
@@ -345,7 +402,15 @@ const Account = () => {
         )}
         <button
           type="button"
-          className="btn btn-primary"
+          style={{
+            background: 'linear-gradient(135deg, var(--color-secondary) 0%, var(--color-secondary-dark) 100%)',
+            color: 'white',
+            border: 'none',
+            borderRadius: 'var(--radius-lg)',
+            padding: 'var(--space-3) var(--space-6)',
+            fontFamily: 'var(--font-display)',
+            fontWeight: 500,
+          }}
           onClick={handleLogout}
         >
           Log Out
