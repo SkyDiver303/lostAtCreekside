@@ -71,6 +71,16 @@ const ItemsList = () => {
     );
     return () => unsubscribe();
   }, []);
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [
+    searchName,
+    searchDescription,
+    selectedFilters,
+    statusFilter,
+    dateFrom,
+    dateTo,
+  ]);
 
   // ── Extract filter values ─────────────────────────────────────────────────
   const getSelectedColors = () =>
@@ -159,10 +169,6 @@ const ItemsList = () => {
       const matchesLocation =
         !selectedLocation || item.itemLocation === selectedLocation;
       const matchesType = !selectedType || item.itemType === selectedType;
-      console.log(
-        "dateTime string:",
-        `${item.itemDate ?? ""} ${item.itemTime ?? ""}`
-      );
 
       // Status
       const matchesStatus =
@@ -340,16 +346,16 @@ const ItemsList = () => {
               transition={{ delay: index * 0.08 }}
             >
               <img
-                src={item.itemImage || "../images/noItem.png"}
-                alt="Item"
+                src={item.itemImageUrl || "../images/noItem.png"}
+                alt={item.itemName || "Item"}
                 className="me-3 img-with-border"
                 style={{
                   width: "135px",
                   height: "135px",
                   objectFit: "cover",
-                  cursor: "pointer",
-                  borderRadius: "6px",
+                  borderRadius: "8px",
                 }}
+                loading="lazy"
                 onClick={() => handleItemClick(item.id)}
               />
               <div

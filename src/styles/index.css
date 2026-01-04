@@ -64,5 +64,7 @@ body {
 .page-link {
   color: #0f59a3 !important;
 }
-
+h1.text-primary {
+  color: #0f59a3 !important;
+}
 /*.custom-primary { border-color: #ff5733 !important;  your color }*/

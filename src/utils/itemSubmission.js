@@ -3,6 +3,10 @@ import {
   auth,
   collection,
   addDoc,
+  storage,
+  ref,
+  uploadBytes,
+  getDownloadURL,
 } from "../firebase.js";
 import { submissionMade } from "../utils/message.js";
 
@@ -14,7 +18,7 @@ export const itemSubmission = async (
   itemLocation,
   itemDate,
   itemImage,
-  itemColors,        // Now an array
+  itemColors,
   itemBrand,
   itemTime,
   additionalDetails
@@ -37,31 +41,31 @@ export const itemSubmission = async (
       itemType,
       itemLocation,
       itemDate,
-      itemImage: null, // You'll add image upload later
-      itemColors: itemColors, // Save as array directly
+      itemImageUrl: null,
+      itemColors: itemColors,
       itemBrand: itemBrand || null,
       itemTime,
       additionalDetails: additionalDetails || null,
       submissionStatus: "pending",
       itemStatus: submissionType,
     };
-    /* DO IMAGE UPLOAD LATER?
-    if (itemImage) {
-      // Create a storage reference with a unique path (e.g., using user ID and timestamp)
-      const storageRef = ref(storage, `${submissionType}Items/${user.uid}/${Date.now()}_${itemImage.name}`);
-      
-      // Upload the image to Firebase Storage
+
+    if (itemImage) {;
+      const fileExtension = itemImage.name.split(".").pop();
+      const fileName = `${Date.now()}_${Math.random()
+        .toString(36)
+        .substring(2, 8)}.${fileExtension}`;
+      const storagePath = `${submissionType}Items/${user.uid}/${fileName}`;
+      const storageRef = ref(storage, storagePath);
+
       await uploadBytes(storageRef, itemImage);
-      
-      // Get the download URL of the uploaded image
       const imageUrl = await getDownloadURL(storageRef);
-      
-      // Update the lostItemData with the image URL
+
       itemData.itemImageUrl = imageUrl;
     }
-    */
+
     // Save to Firestore and get the document reference
-const docRef = await addDoc(itemsCollection, itemData);
+    const docRef = await addDoc(itemsCollection, itemData);
     const itemId = docRef.id;
 
     // Optional: Notify admin or trigger message
@@ -69,7 +73,9 @@ const docRef = await addDoc(itemsCollection, itemData);
 
     return {
       success: true,
-      message: `${submissionType.charAt(0).toUpperCase() + submissionType.slice(1)} item reported successfully!`,
+      message: `${
+        submissionType.charAt(0).toUpperCase() + submissionType.slice(1)
+      } item reported successfully!`,
       itemId,
     };
   } catch (error) {

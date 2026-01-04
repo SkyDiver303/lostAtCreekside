@@ -94,10 +94,11 @@ const ItemDetail = () => {
       <div className="row text-muted">
         <div className="col-md-8">
           <img
-            src={item.itemImage || "../images/noItem.png"}
-            alt={item.itemName}
+            src={item.itemImageUrl || "../images/noItem.png"}
+            alt={item.itemName || "Item"}
             className="img-fluid mb-3 img-with-border"
             style={{ maxWidth: "100%", height: "auto" }}
+            loading="lazy"
           />
         </div>
         <div className="col-md-4">
@@ -241,10 +242,10 @@ const ItemDetail = () => {
       >
         Back to List
       </button>
-      <br/>
-      <br/>
-      <br/>
-      <br/>
+      <br />
+      <br />
+      <br />
+      <br />
       <Modal show={showModal} onHide={handleCloseModal}>
         <Modal.Header closeButton>
           <Modal.Title>Submission Status</Modal.Title>

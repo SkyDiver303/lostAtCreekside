@@ -5,7 +5,8 @@ import { useState } from "react";
 import { Button, Modal, Form, Container, Row, Col } from "react-bootstrap";
 import { itemSubmission } from "../utils/itemSubmission.js";
 import { colors, types, locations } from "../utils/filters.js";
-import MultiSelectDropdown from "../utils/multiSelect"; // Your working component!
+import MultiSelectDropdown from "../utils/multiSelect";
+import imageCompression from "browser-image-compression"; // new
 
 function FoundItemSubmission() {
   const [itemName, setItemName] = useState("");
@@ -14,15 +15,17 @@ function FoundItemSubmission() {
   const [itemLocation, setItemLocation] = useState("");
   const [itemDate, setItemDate] = useState("");
   const [itemImage, setItemImage] = useState(null);
-  const [itemColors, setItemColors] = useState([]); // Array of selected colors
+  const [itemColors, setItemColors] = useState([]);
   const [itemBrand, setItemBrand] = useState("");
   const [itemTime, setItemTime] = useState("");
   const [additionalDetails, setAdditionalDetails] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [modalMessage, setModalMessage] = useState("");
+  const [isCompressing, setIsCompressing] = useState(false);
+
   const navigate = useNavigate();
 
-    // Prepare options just for colors
+  // Prepare options just for colors
   const colorOptions = colors.map((color) => ({
     category: "Color",
     label: color,
@@ -69,28 +72,54 @@ function FoundItemSubmission() {
     }
   };
 
-  const handleImageChange = (e) => {
+  const handleImageChange = async (e) => {
     if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
+      let file = e.target.files[0];
 
-      // Define allowed file types
       const allowedTypes = [
         "image/jpeg",
+        "image/jpg",
         "image/png",
         "image/webp",
-        "image/jpg",
       ];
- const maxSizeInBytes = 5 * 1024 * 1024;
-
       if (!allowedTypes.includes(file.type)) {
-        alert("Only JPEG, PNG, WEBP and JPG files are allowed!");
+        alert("Only JPEG, JPG, PNG and WEBP files are allowed!");
         return;
       }
-      if (file.size > maxSizeInBytes) {
-        alert("File size exceeds 5MB limit!");
-        return;
+
+      setIsCompressing(true);
+
+      try {
+        const options = {
+          maxSizeMB: 1, // Target max 1 MB
+          maxWidthOrHeight: 1920, // Resize longest side to 1920px
+          useWebWorker: true,
+          initialQuality: 0.8,
+        };
+
+        const compressedFile = await imageCompression(file, options);
+
+        console.log(
+          `Original: ${(file.size / 1024 / 1024).toFixed(2)} MB → ` +
+            `Compressed: ${(compressedFile.size / 1024 / 1024).toFixed(2)} MB`
+        );
+
+        if (compressedFile.size > 5 * 1024 * 1024) {
+          alert("Even after compression, the file is too large (>5 MB).");
+          setIsCompressing(false);
+          return;
+        }
+
+        setItemImage(compressedFile);
+      } catch (error) {
+        console.error("Image compression failed:", error);
+        alert("Compression failed - uploading original image (may be large).");
+        if (file.size <= 5 * 1024 * 1024) {
+          setItemImage(file);
+        }
+      } finally {
+        setIsCompressing(false);
       }
-      setItemImage(file);
     }
   };
 
@@ -242,13 +271,17 @@ function FoundItemSubmission() {
             <Col md={6}>
               <Form.Group className="mb-3" controlId="itemImage">
                 <Form.Label>
-                  Item Image  <span style={{ color: "blue" }}>*</span>
+                  Item Image <span style={{ color: "blue" }}>*</span>
                 </Form.Label>
                 <Form.Control
                   type="file"
                   accept="image/jpeg,image/png,image/webp,item/jpg"
                   onChange={handleImageChange}
+                  disabled={isCompressing}
                 />
+                {isCompressing && (
+                  <small className="text-info">Compressing image...</small>
+                )}
               </Form.Group>
             </Col>
           </Row>
@@ -266,11 +299,16 @@ function FoundItemSubmission() {
           </Form.Group>
 
           <div className="d-flex justify-content-center">
-            <Button variant="primary" type="submit" className="px-5">
+            <Button
+              variant="primary"
+              type="submit"
+              className="px-5"
+              disabled={isCompressing}
+            >
               Submit Found Item
             </Button>
           </div>
-          <br/>
+          <br />
           <div className="text-muted d-flex justify-content-center ">
             Note: The Item Must Be First Be Approved By An Admin Before It Is
             Published And Can Be Searched For

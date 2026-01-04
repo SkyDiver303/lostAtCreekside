@@ -67,6 +67,17 @@ function Admin() {
     );
     return () => unsubscribe();
   }, []);
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [
+    searchName,
+    searchDescription,
+    selectedFilters,
+    reviewFilter,
+    statusFilter,
+    dateFrom,
+    dateTo,
+  ]);
 
   // ─────────────────────────────────────────────────────────
   // Helpers for multi-select
@@ -352,16 +363,16 @@ function Admin() {
             transition={{ delay: idx * 0.08 }}
           >
             <img
-              src={item.itemImage || "../images/noItem.png"}
-              alt="Item"
+              src={item.itemImageUrl || "../images/noItem.png"}
+              alt={item.itemName || "Item"}
               className="me-3 img-with-border"
               style={{
                 width: "135px",
                 height: "135px",
                 objectFit: "cover",
-                cursor: "pointer",
-                borderRadius: "6px",
+                borderRadius: "8px",
               }}
+              loading="lazy"
               onClick={() => handleItemClick(item.id)}
             />
             <div
