@@ -394,8 +394,8 @@
   width: 4px;
   background: linear-gradient(
     to bottom,
-    var(--color-primary) 0%,
-    var(--color-accent) 100%
+    var(--color-secondary) 0%,
+    var(--color-secondary) 100%
   );
   border-radius: var(--radius-full);
   transform: translateX(-50%);

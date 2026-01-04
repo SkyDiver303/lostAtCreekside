@@ -35,50 +35,50 @@ const Account = () => {
   };
 
   // Auth listener
-  useEffect(() => {
+   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      if (currentUser) {
-        setUser(currentUser);
-        localStorage.setItem("loggedInUserId", currentUser.uid);
-
-        const docRef = doc(db, "users", currentUser.uid);
-        try {
-          const docSnap = await getDoc(docRef);
-          if (docSnap.exists()) {
-            const userData = docSnap.data();
-            setUserName(
-              userData.userFullName || currentUser.displayName || "User"
-            );
-            setIsAdmin(userData.userLevel === "admin");
-          }
-        } catch (error) {
-          console.error("Error fetching user document:", error);
-        }
-      } else {
+      if (!currentUser) {
         setUser(null);
         setUserName("Guest");
         setIsAdmin(false);
-        localStorage.removeItem("loggedInUserId");
+        setUserItems([]);
+        setLoading(false);
+        return;
       }
+
+      setUser(currentUser);
+      localStorage.setItem("loggedInUserId", currentUser.uid);
+
+      try {
+        const userRef = doc(db, "users", currentUser.uid);
+        const snap = await getDoc(userRef);
+
+        if (snap.exists()) {
+          const data = snap.data();
+          setUserName(
+            data.userFullName || currentUser.displayName || "User"
+          );
+          setIsAdmin(data.userLevel === "admin");
+        }
+      } catch (err) {
+        console.error("Failed to fetch user profile:", err);
+      }
+
       setLoading(false);
     });
 
     return () => unsubscribe();
   }, [auth]);
 
-  // Fetch user's own items (optimized query)
-  useEffect(() => {
-    if (!user) {
-      setUserItems([]);
-      return;
-    }
+   useEffect(() => {
+    if (!user?.uid || loading) return;
 
     const unsubscribe = listenToUserItems(user.uid, (items) => {
-      setUserItems(items);
+      setUserItems(items ?? []);
     });
 
     return () => unsubscribe();
-  }, [user]);
+  }, [user?.uid, loading]);
 
   // Fetch approved items for public view (optimized with limit)
   useEffect(() => {
@@ -98,10 +98,12 @@ const Account = () => {
   ).length;
 
   const totalItems = userItems.length;
+  console.log(userItems)
 
   const yourReviewedItems = userItems.filter(
     (item) => item.submissionStatus === "pending"
   ).length;
+  console.log(yourReviewedItems)
 
   // Visible items based on toggle
   const visibleItems = showMineOnly ? userItems : approvedItems;

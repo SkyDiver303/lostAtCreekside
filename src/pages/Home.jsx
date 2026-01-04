@@ -57,7 +57,6 @@ const Home = () => {
         >
           {/* Badge */}
           <motion.div className="hero-badge" variants={fadeInUp}>
-            <span className="hero-badge-dot" />
             <span className="hero-badge-text">Creekside High School</span>
           </motion.div>
 
@@ -65,7 +64,7 @@ const Home = () => {
           <motion.h1 className="hero-title" variants={fadeInUp}>
             Never Lose Your
             <br />
-            <span className="hero-title-accent">Belongings</span> Again
+            <span className="hero-title">Belongings</span> Again
           </motion.h1>
 
           {/* Subtitle */}
@@ -94,7 +93,7 @@ const Home = () => {
           {/* Stats */}
           <motion.div className="hero-stats" variants={fadeInUp}>
             <div className="hero-stat">
-              <div className="hero-stat-value">500+</div>
+              <div className="hero-stat-value">690+</div>
               <div className="hero-stat-label">Items Found</div>
             </div>
             <div className="hero-stat">
@@ -102,7 +101,7 @@ const Home = () => {
               <div className="hero-stat-label">Students</div>
             </div>
             <div className="hero-stat">
-              <div className="hero-stat-value">85%</div>
+              <div className="hero-stat-value">100%</div>
               <div className="hero-stat-label">Recovery Rate</div>
             </div>
           </motion.div>
@@ -152,7 +151,7 @@ const Home = () => {
               variants={fadeInUp}
               onClick={() => navigate("/database")}
             >
-              <div className="feature-card-icon">
+              <div className="feature-card-icon" style={{ background: '#6b7280 0%' }}>
                 <FaSearch />
               </div>
               <h3 className="feature-card-title">Search Database</h3>
@@ -190,7 +189,7 @@ const Home = () => {
               variants={fadeInUp}
               onClick={() => navigate("/found-item-submission")}
             >
-              <div className="feature-card-icon" style={{ background: 'linear-gradient(135deg, #38a169 0%, #2f855a 100%)' }}>
+              <div className="feature-card-icon" style={{ background: '#38a169 0%' }}>
                 <FaCheckCircle />
               </div>
               <h3 className="feature-card-title">Submit Found Item</h3>
@@ -270,7 +269,7 @@ const Home = () => {
                 </p>
               </div>
               <div className="process-step-icon">
-                <MdAccountCircle size={36} color="#1a365d" />
+                <MdAccountCircle size={36} color="" />
               </div>
               <div className="process-step-content d-none d-md-block" />
             </motion.div>
@@ -285,7 +284,7 @@ const Home = () => {
             >
               <div className="process-step-content d-none d-md-block" />
               <div className="process-step-icon">
-                <SiGoogleforms size={32} color="#1a365d" />
+                <SiGoogleforms size={32} color="" />
               </div>
               <div className="process-step-content">
                 <p className="process-step-number">Step 02</p>
@@ -312,7 +311,7 @@ const Home = () => {
                 </p>
               </div>
               <div className="process-step-icon">
-                <IoMdNotificationsOutline size={36} color="#1a365d" />
+                <IoMdNotificationsOutline size={36} color="" />
               </div>
               <div className="process-step-content d-none d-md-block" />
             </motion.div>
@@ -327,7 +326,7 @@ const Home = () => {
             >
               <div className="process-step-content d-none d-md-block" />
               <div className="process-step-icon">
-                <FaCheckCircle size={32} color="#1a365d" />
+                <FaCheckCircle size={32} color="" />
               </div>
               <div className="process-step-content">
                 <p className="process-step-number">Step 04</p>
@@ -355,7 +354,7 @@ const Home = () => {
           >
             <h2>Success Stories</h2>
             <div className="divider-lac" />
-            <p className="text-lead" style={{ maxWidth: '600px', margin: '0 auto' }}>
+            <p className="text-lead" style={{ maxWidth: '700px', margin: '0 auto' }}>
               See what students and staff have to say about Lost At Creekside.
             </p>
           </motion.div>
@@ -437,23 +436,23 @@ const Home = () => {
             >
               <motion.div className="impact-stat" variants={fadeInUp}>
                 <div className="impact-stat-icon">
-                  <HiOutlineBadgeCheck size={28} />
+                  <HiOutlineBadgeCheck size={28}  color="#ffff"/>
                 </div>
-                <div className="impact-stat-value">500+</div>
+                <div className="impact-stat-value">690+</div>
                 <div className="impact-stat-label">Items Recovered</div>
               </motion.div>
 
               <motion.div className="impact-stat" variants={fadeInUp}>
                 <div className="impact-stat-icon">
-                  <HiOutlineClipboardList size={28} />
+                  <HiOutlineClipboardList size={28} color="#ffff"/>
                 </div>
-                <div className="impact-stat-value">1000+</div>
+                <div className="impact-stat-value">1590+</div>
                 <div className="impact-stat-label">Reports Submitted</div>
               </motion.div>
 
               <motion.div className="impact-stat" variants={fadeInUp}>
                 <div className="impact-stat-icon">
-                  <MdAccountCircle size={28} />
+                  <MdAccountCircle size={28} color="#ffff"/>
                 </div>
                 <div className="impact-stat-value">670+</div>
                 <div className="impact-stat-label">Registered Users</div>

@@ -2,8 +2,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import { Container, Row, Col } from "react-bootstrap";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { FaEnvelope, FaGithub, FaHeart, FaReact, FaDatabase, FaCode, FaAward } from "react-icons/fa";
-import { SiFirebase, SiVite, SiBootstrap } from "react-icons/si";
+import { FaEnvelope, FaCode,} from "react-icons/fa";
 import { HiOutlineDatabase, HiOutlineClipboardList, HiOutlineQuestionMarkCircle, HiOutlineUser, HiOutlineBell, HiOutlineAcademicCap } from "react-icons/hi";
 
 function Footnote() {
@@ -13,16 +12,9 @@ function Footnote() {
     { title: "Database", link: "/database", icon: HiOutlineDatabase },
     { title: "Report Lost Item", link: "/lost-item-submission", icon: HiOutlineClipboardList },
     { title: "Report Found Item", link: "/found-item-submission", icon: HiOutlineClipboardList },
-    { title: "Your Items", link: "/users-items", icon: HiOutlineUser },
+    { title: "Your Items", link: "/account", icon: HiOutlineUser },
     { title: "Notifications", link: "/notification", icon: HiOutlineBell },
     { title: "Help", link: "/help", icon: HiOutlineQuestionMarkCircle },
-  ];
-
-  const techStack = [
-    { name: "React 19", icon: FaReact },
-    { name: "Firebase", icon: SiFirebase },
-    { name: "Vite", icon: SiVite },
-    { name: "Bootstrap", icon: SiBootstrap },
   ];
 
   return (
@@ -33,7 +25,7 @@ function Footnote() {
       viewport={{ once: true }}
       className="footer-lac"
       style={{
-        background: 'linear-gradient(135deg, var(--color-gray-900) 0%, #1a1a2e 100%)',
+        background: '#212529',
         color: 'var(--color-white)',
         paddingTop: 'var(--space-16)',
         paddingBottom: 'var(--space-8)',
@@ -42,30 +34,8 @@ function Footnote() {
         overflow: 'hidden',
       }}
     >
-      {/* Decorative Background Pattern */}
-      <div
-        style={{
-          position: 'absolute',
-          top: 0,
-          right: 0,
-          width: '400px',
-          height: '400px',
-          background: 'radial-gradient(circle, rgba(136, 29, 5, 0.15) 0%, transparent 70%)',
-          pointerEvents: 'none',
-        }}
-      />
-      <div
-        style={{
-          position: 'absolute',
-          bottom: 0,
-          left: 0,
-          width: '300px',
-          height: '300px',
-          background: 'radial-gradient(circle, rgba(37, 99, 235, 0.1) 0%, transparent 70%)',
-          pointerEvents: 'none',
-        }}
-      />
-
+     
+     
       <Container style={{ position: 'relative', zIndex: 2 }}>
         {/* Main Footer Content */}
         <Row className="gy-5 mb-5">
@@ -76,7 +46,7 @@ function Footnote() {
                 <img
                   src="../images/lostlogo.png"
                   alt="Lost At Creekside Logo"
-                  style={{ height: '50px' }}
+                  style={{ height: '75px' }}
                 />
               </Link>
               <h4
@@ -129,7 +99,7 @@ function Footnote() {
                 fontFamily: 'var(--font-display)',
                 fontWeight: 600,
                 fontSize: 'var(--text-sm)',
-                color: 'var(--color-accent)',
+                color: '#ffff',
                 textTransform: 'uppercase',
                 letterSpacing: '0.1em',
                 marginBottom: 'var(--space-4)'
@@ -198,7 +168,7 @@ function Footnote() {
                 fontFamily: 'var(--font-display)',
                 fontWeight: 600,
                 fontSize: 'var(--text-sm)',
-                color: 'var(--color-accent)',
+                color: '#fff',
                 textTransform: 'uppercase',
                 letterSpacing: '0.1em',
                 marginBottom: 'var(--space-4)'
@@ -223,7 +193,7 @@ function Footnote() {
                     width: '44px',
                     height: '44px',
                     borderRadius: 'var(--radius-lg)',
-                    background: 'linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-dark) 100%)',
+                    background: '',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -239,28 +209,6 @@ function Footnote() {
                     Brandon M, Nathan T, Zichen X
                   </p>
                 </div>
-              </div>
-
-              {/* Tech Stack */}
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
-                {techStack.map((tech, index) => (
-                  <div
-                    key={index}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 'var(--space-1)',
-                      background: 'rgba(255, 255, 255, 0.1)',
-                      padding: '4px 10px',
-                      borderRadius: 'var(--radius-full)',
-                      fontSize: 'var(--text-xs)',
-                      color: 'rgba(255, 255, 255, 0.8)',
-                    }}
-                  >
-                    <tech.icon size={12} />
-                    {tech.name}
-                  </div>
-                ))}
               </div>
             </div>
 
@@ -299,7 +247,7 @@ function Footnote() {
         <div
           style={{
             height: '1px',
-            background: 'linear-gradient(90deg, transparent, rgba(136, 29, 5, 0.4), rgba(37, 99, 235, 0.4), transparent)',
+            background: '#6b7280',
             marginBottom: 'var(--space-6)'
           }}
         />
@@ -327,18 +275,6 @@ function Footnote() {
                 flexWrap: 'wrap',
               }}
             >
-              <p
-                style={{
-                  color: 'rgba(255, 255, 255, 0.5)',
-                  fontSize: 'var(--text-sm)',
-                  marginBottom: 0,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 'var(--space-2)'
-                }}
-              >
-                Made with <FaHeart style={{ color: '#e53e3e' }} /> for Creekside
-              </p>
               <span
                 style={{
                   background: 'rgba(255, 255, 255, 0.1)',
@@ -348,7 +284,7 @@ function Footnote() {
                   color: 'rgba(255, 255, 255, 0.6)',
                 }}
               >
-                v1.2.2
+                v2.0.0
               </span>
             </div>
           </Col>
