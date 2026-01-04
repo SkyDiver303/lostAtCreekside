@@ -51,10 +51,11 @@ function Notification() {
 
   allRead(currentUserId); //makes all the message readStatus === true
   return (
-    <div className="container mt-5">
+    <div className="container mt-5  min-vh-100"> 
       <h1>
         Notifications <Badge bg="danger">{amount}</Badge>
       </h1>
+      <br/>
       <ListGroup>
         {notifications.map((notif, index) => (
           <motion.div

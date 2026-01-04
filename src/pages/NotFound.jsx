@@ -22,7 +22,7 @@ function NotFound() {
           <h1 className="display-1 fw-bold text-primary">404</h1>
           <h2 className="mb-4">Page Not Found</h2>
           <p className="mb-4 text-muted">
-            Oops! It Looks Like The Page You're Looking For Doesn't Exist Or Aas Been Moved.
+            Oops! It Looks Like The Page You're Looking For Doesn't Exist Or Has Been Moved.
           </p>
           <div className="d-flex gap-3 justify-content-center">
             <Button variant="primary" onClick={homepageLink}>

@@ -18,7 +18,7 @@ body {
   background-color: #f8f9fa;
 }
 
-/*new primary color*/
+/* New primary color */
 .btn-primary {
   background-color: #0f59a3 !important;
   border-color: #0f59a3 !important;
@@ -29,18 +29,40 @@ body {
   border-color: #0c4a89 !important;
 }
 
+/* Outline primary */
+.btn-outline-primary {
+  color: #0f59a3 !important;
+  border-color: #0f59a3 !important;
+  background-color: transparent !important;
+}
+
+.btn-outline-primary:hover {
+  color: #fff !important;
+  background-color: #0f59a3 !important;
+  border-color: #0f59a3 !important;
+}
+
+.border-primary {
+  color: #0f59a3 !important;
+  border-color: #0f59a3 !important;
+}
+/* Pagination active */
 .page-item.active .page-link {
   background-color: #0f59a3 !important;
   border-color: #0f59a3 !important;
   color: #fff !important;
 }
 
+/* Pagination hover */
 .page-link:hover {
   background-color: #0c4a89 !important;
   border-color: #0c4a89 !important;
   color: #fff !important;
 }
 
+/* Pagination default */
 .page-link {
   color: #0f59a3 !important;
 }
+
+/*.custom-primary { border-color: #ff5733 !important;  your color }*/

@@ -1,92 +1,29 @@
+// src/pages/Account.jsx
+import React, { useEffect, useState,useMemo } from "react";
 import { motion } from "framer-motion";
 import "bootstrap/dist/css/bootstrap.min.css";
-import { useNavigate } from "react-router-dom";
-import { getAuth, doc, getDoc, onAuthStateChanged, db } from "../firebase.js";
-import { useEffect, useState } from "react";
-import { Container, Row, Col, Card, Button, Spinner } from "react-bootstrap";
+import { Container, Row, Col, Button, Card, Form } from "react-bootstrap";
+import { getAuth, onAuthStateChanged } from "../firebase.js";
+import { doc, getDoc } from "../firebase.js";
+import { db } from "../firebase.js";
 import { listenToItems } from "../utils/database";
 import { formatDate } from "../utils/formatDate";
+import { useNavigate } from "react-router-dom";
+import AutocompleteInput from "../utils/AutoComplete.jsx";
 
-
-function Account() {
-  const navigate = useNavigate();
+const Account = () => {
   const auth = getAuth();
-  const [user, setUser] = useState();
+  const navigate = useNavigate();
+  const [user, setUser] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [userName, setUserName] = useState("Guest");
   const [loading, setLoading] = useState(true);
-  const [userName, setUserName] = useState(null);
   const [items, setItems] = useState([]);
-  const [statusFilter, setStatusFilter] = useState("All Statuses");
-  const [currentPage, setCurrentPage] = useState(1);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showMineOnly, setShowMineOnly] = useState(false);
   const entriesPerPage = 3;
+  const [currentPage, setCurrentPage] = useState(1);
 
-  // Check authentication state and user role
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      if (currentUser) {
-        setUser(currentUser);
-        localStorage.setItem("loggedInUserId", currentUser.uid);
-        const docRef = doc(db, "users", currentUser.uid);
-
-        getDoc(docRef)
-          .then((docSnap) => {
-            if (docSnap.exists()) {
-              const userData = docSnap.data();
-              setUserName(userData.userFullName);
-              if (userData.userLevel === "admin") setIsAdmin(true);
-              else {
-                setIsAdmin(false);
-              }
-            } else {
-              setIsAdmin(false);
-            }
-          })
-          .catch((error) => {
-            console.error("Error fetching user document:", error);
-          });
-      } else {
-        localStorage.removeItem("loggedInUserId");
-        setIsAdmin(false);
-      }
-      setLoading(false);
-    });
-    return () => unsubscribe();
-  });
-
-  useEffect(() => {
-    const unsubscribe = listenToItems(setItems);
-    return () => unsubscribe();
-  }, []);
-
-  // Filter items
-  const filteredItems = items.filter((item) => {
-    const matchesStatus =
-      statusFilter === "All Statuses" || item.itemStatus === statusFilter;
-    const matchesUser = user?.uid === item.userId;
-    return matchesStatus && matchesUser;
-  });
-
-  // Pagination logic
-  const indexOfLastEntry = currentPage * entriesPerPage;
-  const indexOfFirstEntry = indexOfLastEntry - entriesPerPage;
-  const currentEntries = filteredItems.slice(
-    indexOfFirstEntry,
-    indexOfLastEntry
-  );
-  const totalPages = Math.ceil(filteredItems.length / entriesPerPage);
-
-  const handlePageChange = (pageNumber) => {
-    if (pageNumber >= 1 && pageNumber <= totalPages) {
-      setCurrentPage(pageNumber);
-    }
-  };
-
-  // Generate array of page numbers for pagination
-  const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
-
-  const handleItemClick = (itemId) => {
-    navigate(`/item/${itemId}`);
-  };
   const handleLogout = async () => {
     try {
       await auth.signOut();
@@ -96,279 +33,287 @@ function Account() {
     }
   };
 
-  const containerVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.5, ease: "easeOut" },
-    },
+  // ── Auth listener ──────────────────────────────────────────────────────────
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      if (currentUser) {
+        setUser(currentUser);
+        localStorage.setItem("loggedInUserId", currentUser.uid);
+
+        const docRef = doc(db, "users", currentUser.uid);
+        try {
+          const docSnap = await getDoc(docRef);
+          if (docSnap.exists()) {
+            const userData = docSnap.data();
+            setUserName(
+              userData.userFullName || currentUser.displayName || "User"
+            );
+            setIsAdmin(userData.userLevel === "admin");
+          }
+        } catch (error) {
+          console.error("Error fetching user document:", error);
+        }
+      } else {
+        setUser(null);
+        setUserName("Guest");
+        setIsAdmin(false);
+        localStorage.removeItem("loggedInUserId");
+      }
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [auth]);
+
+  useEffect(() => {
+    const unsubscribe = listenToItems((fetchedItems) => {
+      setItems(fetchedItems); // store ALL items
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  // ── Stats (still public-only) ──────────────────────────────────────────────
+  const approvedItems = items.filter(
+    (item) => item.submissionStatus === "approved"
+  );
+
+  
+
+  // ── Recent + Filters ───────────────────────────────────────────────────────
+  const visibleItems = showMineOnly
+    ? items.filter((item) => user && item.userId === user.uid) // ALL of mine (approved + not)
+    : approvedItems; // public view = approved only
+
+    const yourLostItems = items.filter(
+    (item) => item.itemStatus === "lost" && item.userId === user.uid
+  ).length
+  const totalItems = items.filter(
+    (item) => item.userId === user.uid
+  ).length;
+  const yourReviewedItems = items.filter(
+    (item) => item.submissionStatus === "pending" && item.userId === user.uid
+  ).length;
+  const recentItems = [...visibleItems]
+    .sort((a, b) => {
+      const dateA = new Date(`${a.itemDate} ${a.itemTime || ""}`);
+      const dateB = new Date(`${b.itemDate} ${b.itemTime || ""}`);
+      return dateB - dateA;
+    })
+    .slice(0, 6);
+
+  const filteredItems = recentItems.filter((item) => {
+    const matchesSearch =
+      item.itemName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.itemDescription?.toLowerCase().includes(searchQuery.toLowerCase());
+
+    return matchesSearch;
+  });
+
+  const itemNames = useMemo(
+    () =>
+      [...new Set(items.map((item) => item.itemName).filter(Boolean))].sort(),
+    [items]
+  );
+  // ── Pagination ─────────────────────────────────────────────────────────────
+  const totalPages = Math.ceil(filteredItems.length / entriesPerPage);
+  const indexOfLastEntry = currentPage * entriesPerPage;
+  const indexOfFirstEntry = indexOfLastEntry - entriesPerPage;
+
+  const paginatedItems = filteredItems.slice(
+    indexOfFirstEntry,
+    indexOfLastEntry
+  );
+
+  const handlePageChange = (pageNumber) => {
+    if (pageNumber >= 1 && pageNumber <= totalPages) {
+      setCurrentPage(pageNumber);
+    }
   };
 
-  const cardVariants = {
-    hidden: { opacity: 0, scale: 0.95 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      transition: { duration: 0.3, delay: 0.2 },
-    },
-  };
+  const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
+
   if (loading) {
     return (
-      <Container
-        className="d-flex justify-content-center align-items-center"
-        style={{ minHeight: "100vh" }}
-      >
-        <Spinner animation="border" variant="primary" />
+      <Container className="text-center py-5">
+        <div className="spinner-border text-primary" role="status">
+          <span className="visually-hidden">Loading...</span>
+        </div>
       </Container>
     );
   }
 
   return (
-    <>
+    <div>
+      {/* Hero */}
       <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
+        initial={{ opacity: 0, y: 50 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8 }}
       >
-        <Container className="py-5">
-          <Row className="mb-4">
-            <Col>
-              <h1 className="text-center">Welcome, {userName}!</h1>
-              <p className="text-center text-muted">
-                Manage Your Lost And Found Items For The School Community.
-              </p>
-            </Col>
-          </Row>
+        <br/>
+        <Container className="text-center py-2">
+          <h1 className="display-5 fw-bold">
+            Welcome, {userName} to Lost At Creekside!
+          </h1>
+          <div className="lead">
+            Helping our Creekside reunite with lost belongings.
+          </div>
+        </Container>
+      </motion.div>
 
-          <Row xs={1} md={2} lg={3} className="g-4 justify-content-center">
-            <Col>
-              <motion.div
-                variants={cardVariants}
-                initial="hidden"
-                animate="visible"
-              >
-                <Card className="h-100">
-                  <Card.Body>
-                    <Card.Title>Report Lost Item</Card.Title>
-                    <Card.Text>Submit your lost items</Card.Text>
-                    <Button
-                      variant="primary"
-                      onClick={() => navigate("/lost-item-submission")}
-                      className="w-100"
-                    >
-                      Report Lost Item
-                    </Button>
-                  </Card.Body>
-                </Card>
-              </motion.div>
-            </Col>
-            <Col>
-              <motion.div
-                variants={cardVariants}
-                initial="hidden"
-                animate="visible"
-              >
-                <Card className="h-100">
-                  <Card.Body>
-                    <Card.Title>Report Found Item</Card.Title>
-                    <Card.Text>Submit an found item you found</Card.Text>
-                    <Button
-                      variant="primary"
-                      onClick={() => navigate("/found-item-submission")}
-                      className="w-100"
-                    >
-                      Report Found Item
-                    </Button>
-                  </Card.Body>
-                </Card>
-              </motion.div>
-            </Col>
-            <Col>
-              <motion.div
-                variants={cardVariants}
-                initial="hidden"
-                animate="visible"
-              >
-                <Card className="h-100">
-                  <Card.Body>
-                    <Card.Title>Browse Found Items</Card.Title>
-                    <Card.Text>Look for other peoples lost items</Card.Text>
-                    <Button
-                      variant="primary"
-                      onClick={() => navigate("/database")}
-                      className="w-100"
-                    >
-                      Items Database
-                    </Button>
-                  </Card.Body>
-                </Card>
-              </motion.div>
-            </Col>
-            {isAdmin && (
-              <Col>
+      <div className="text-center py-4" >
+        <button className="btn btn-primary me-2 btn-lg" onClick={() => navigate("/database")}>
+          Database
+        </button>
+        {isAdmin && (
+              <button className="btn btn-outline-primary me-2 btn-lg"  onClick={() => navigate("/admin")}>
+          Admin
+        </button>)}
+        
+      </div>
+
+      {/* Stats */}
+      <Container className="my-5">
+        <Row className="g-4">
+          <Col md={4}>
+            <Card className="text-center primary-border  shadow-sm">
+              <Card.Body>
+                <Card.Title>Your Lost Items</Card.Title>
+                <h2 className="text-primary">{yourLostItems}</h2>
+              </Card.Body>
+            </Card>
+          </Col>
+          <Col md={4}>
+            <Card className="text-center border-success shadow-sm">
+              <Card.Body>
+                <Card.Title>Your Total Items</Card.Title>
+                <h2 className="text-success">{totalItems}</h2>
+              </Card.Body>
+            </Card>
+          </Col>
+          <Col md={4}>
+            <Card className="text-center border-warning shadow-sm">
+              <Card.Body>
+                <Card.Title>Your Items Under Review</Card.Title>
+                <h2 className="text-warning">{yourReviewedItems}</h2>
+              </Card.Body>
+            </Card>
+          </Col>
+        </Row>
+      </Container>
+
+      {/* Search + Toggle */}
+      <Container className="my-5">
+        <Form className="d-flex gap-2 align-items-end">
+          <Form.Group className="flex-grow-1">
+            <Form.Label>Quick Search Recent Items</Form.Label>
+            <AutocompleteInput
+            placeholder="Search Item Names"
+            value={searchQuery}
+            onChange={setSearchQuery}
+            suggestions={itemNames}
+          />
+          </Form.Group>
+
+          <button
+            type="button"
+            onClick={() => {
+              setShowMineOnly(!showMineOnly);
+              setCurrentPage(1);
+            }}
+            className={`btn ${
+              showMineOnly ? "btn-primary" : "btn-outline-secondary"
+            }`}
+          >
+            My Posts
+          </button>
+        </Form>
+      </Container>
+
+      {/* Items */}
+      <Container className="my-5">
+        <h2 className="mb-4">Recent Items ({filteredItems.length})</h2>
+
+        {paginatedItems.length === 0 ? (
+          <div className="text-center text-muted py-5">
+            {searchQuery || showMineOnly
+              ? "No items match your filters."
+              : "No recent items available yet."}
+          </div>
+        ) : (
+          <Row>
+            {paginatedItems.map((item, index) => (
+              <Col md={6} lg={4} key={item.id} className="mb-4">
                 <motion.div
-                  variants={cardVariants}
-                  initial="hidden"
-                  animate="visible"
+                  initial={{ opacity: 0, x: -50 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{
+                    duration: 0.5,
+                    delay: index * 0.1,
+                  }}
                 >
-                  <Card className="h-100">
+                  <Card
+                    className="h-100 shadow-sm"
+                    style={{ cursor: "pointer" }}
+                    onClick={() => (window.location.href = `/item/${item.id}`)}
+                  >
+                    <Card.Img
+                      variant="top"
+                      src={item.itemImage || "../images/noItem.png"}
+                      alt={item.itemName}
+                      style={{
+                        height: "200px",
+                        objectFit: "cover",
+                      }}
+                    />
                     <Card.Body>
-                      <Card.Title>Admin Dashboard</Card.Title>
-                      <Card.Text>Approve of new lost items</Card.Text>
-                      <Button
-                        variant="danger"
-                        onClick={() => navigate("/admin")}
-                        className="w-100"
+                      <Card.Title>{item.itemName || "Unnamed Item"}</Card.Title>
+                      <Card.Text className="text-truncate">
+                        <div>
+                          {item.itemStatus} At:{" "}
+                          {item.itemDate &&
+                            formatDate(
+                              `${item.itemDate} ${item.itemTime || ""}`
+                            )}
+                        </div>
+                        <div className="text-muted">
+                          Submission Status: {item.submissionStatus}
+                        </div>
+                      </Card.Text>
+                      <button
+                        className="btn btn-outline-primary"
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          window.location.href = `/item/${item.id}`;
+                        }}
                       >
-                        Admin
-                      </Button>
+                        View & Claim
+                      </button>
                     </Card.Body>
                   </Card>
                 </motion.div>
               </Col>
-            )}
+            ))}
           </Row>
-          <br></br>
-          <br></br>
-          <br></br>
-          <h2 className="text-center">All Your Items</h2>
-          <br></br>
+        )}
 
-          <Row className="mb-3">
-            <Col md={6}>
-              <div className="btn-group mb-6" role="group">
-                <button
-                  value={"lost"}
-                  onClick={(e) => setStatusFilter(e.target.value)}
-                  type="button"
-                  className={`btn ${
-                    statusFilter === "lost"
-                      ? "btn-primary"
-                      : "btn-outline-secondary"
-                  }`}
-                >
-                  Lost Items
-                </button>
-                <button
-                  value={"found"}
-                  onClick={(e) => setStatusFilter(e.target.value)}
-                  type="button"
-                  className={`btn ${
-                    statusFilter === "found"
-                      ? "btn-primary"
-                      : "btn-outline-secondary"
-                  }`}
-                >
-                  Found Items
-                </button>
-                <button
-                  value={"recovered"}
-                  onClick={(e) => setStatusFilter(e.target.value)}
-                  type="button"
-                  className={`btn ${
-                    statusFilter === "recovered"
-                      ? "btn-primary"
-                      : "btn-outline-secondary"
-                  }`}
-                >
-                  Recovered Items
-                </button>
-                <button
-                  value={"All Statuses"}
-                  onClick={(e) => setStatusFilter(e.target.value)}
-                  type="button"
-                  className={`btn ms-2 ${
-                    statusFilter === "All Statuses"
-                      ? "btn-primary"
-                      : "btn-outline-secondary"
-                  }`}
-                >
-                  All
-                </button>
-              </div>
-            </Col>
-          </Row>
-
-          {/* Item List */}
-          <div className="list-group">
-            {currentEntries.length === 0 ? (
-              <div className="text-center text-muted mt-3">
-                <h5>No Items Made</h5>
-              </div>
-            ) : (
-              currentEntries.map((item, index) => (
-                <motion.div
-                  key={item.id}
-                  className="list-group-item d-flex align-items-start mb-3 bg-light"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.1 }}
-                >
-                  <img
-                    src={item.itemImage || "../images/noItem.png"}
-                    alt="Item"
-                    className="me-3 img-with-border"
-                    style={{
-                      width: "100px",
-                      height: "100px",
-                      objectFit: "cover",
-                      cursor: "pointer",
-                    }}
-                    onClick={() => handleItemClick(item.id)}
-                  />
-                  <div
-                    className="flex-grow-1"
-                    style={{ cursor: "pointer" }}
-                    onClick={() => handleItemClick(item.id)}
-                  >
-                    <h5>{item.itemName}</h5>
-                    <p>Item Type: {item.itemType}</p>
-                    <p>Item Color: {item.itemColor}</p>
-                  </div>
-                  <div className="text-end">
-                    <h5
-                      className={
-                        item.itemStatus === "recovered"
-                          ? "text-success"
-                          : "text-danger"
-                      }
-                    >
-                      {item.itemStatus}:{" "}
-                      {formatDate(`${item.itemDate} ${item.itemTime}`)}
-                    </h5>
-                    <p>Location: {item.itemLocation}</p>
-                    <p
-                      className={
-                        item.submissionStatus === "approved"
-                          ? "text-success"
-                          : "text-danger"
-                      }
-                    >
-                      Status: {item.submissionStatus}
-                    </p>
-                  </div>
-                </motion.div>
-              ))
-            )}
-          </div>
-
-          {/* Pagination */}
-          <nav aria-label="Page navigation">
-            <ul className="pagination justify-content-center mt-3">
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <nav className="mt-5">
+            <ul className="pagination justify-content-center">
               <li
                 className={`page-item ${currentPage === 1 ? "disabled" : ""}`}
               >
-                <a
+                <button
                   className="page-link"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handlePageChange(currentPage - 1);
-                  }}
+                  onClick={() => handlePageChange(currentPage - 1)}
                 >
                   Previous
-                </a>
+                </button>
               </li>
+
               {pageNumbers.map((number) => (
                 <li
                   key={number}
@@ -376,50 +321,40 @@ function Account() {
                     currentPage === number ? "active" : ""
                   }`}
                 >
-                  <a
+                  <button
                     className="page-link"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handlePageChange(number);
-                    }}
+                    onClick={() => handlePageChange(number)}
                   >
                     {number}
-                  </a>
+                  </button>
                 </li>
               ))}
+
               <li
                 className={`page-item ${
                   currentPage === totalPages ? "disabled" : ""
                 }`}
               >
-                <a
+                <button
                   className="page-link"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handlePageChange(currentPage + 1);
-                  }}
+                  onClick={() => handlePageChange(currentPage + 1)}
                 >
                   Next
-                </a>
+                </button>
               </li>
             </ul>
           </nav>
-
-          <Row className="mt-4">
-            <Col className="text-center">
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={handleLogout}
-              >
-                Log Out
-              </button>
-            </Col>
-          </Row>
-        </Container>
-      </motion.div>
-    </>
+        )}
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={handleLogout}
+        >
+          Log Out
+        </button>
+      </Container>
+    </div>
   );
-}
+};
 
 export default Account;

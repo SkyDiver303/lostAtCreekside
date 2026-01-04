@@ -61,7 +61,7 @@ const ItemsList = () => {
   const [statusFilter, setStatusFilter] = useState("All Statuses");
 
   const [currentPage, setCurrentPage] = useState(1);
-  const entriesPerPage = 3;
+  const entriesPerPage = 5;
   const navigate = useNavigate();
 
   useEffect(() => {
