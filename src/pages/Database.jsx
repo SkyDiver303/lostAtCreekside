@@ -324,7 +324,7 @@ const ItemsList = () => {
 
         {/* Filters Row */}
         <Row className="mb-4 g-3">
-          <Col md={8}>
+          <Col lg={8} md={12}>
             <Form.Label className="form-lac-label">
               <HiOutlineFilter className="me-2" />
               Filter by Category
@@ -337,23 +337,23 @@ const ItemsList = () => {
               placeholder="Select colors, location, or type..."
             />
           </Col>
-          <Col md={4}>
+          <Col lg={4} md={12}>
             <Form.Label className="form-lac-label">
               <FaClock className="me-2" />
               Date Range
             </Form.Label>
-            <div className="d-flex gap-2">
+            <div className="date-range-container">
               <Form.Control
                 type="date"
                 value={dateFrom}
                 onChange={(e) => setDateFrom(e.target.value)}
-                style={{ flex: 1 }}
+                style={{ flex: 1, minWidth: 0 }}
               />
               <Form.Control
                 type="date"
                 value={dateTo}
                 onChange={(e) => setDateTo(e.target.value)}
-                style={{ flex: 1 }}
+                style={{ flex: 1, minWidth: 0 }}
               />
             </div>
           </Col>

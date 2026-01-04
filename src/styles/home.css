@@ -29,9 +29,9 @@
   inset: 0;
   background: linear-gradient(
     135deg,
-    rgba(15, 39, 68, 0.92) 0%,
-    rgba(26, 54, 93, 0.85) 50%,
-    rgba(44, 82, 130, 0.8) 100%
+    rgba(107, 23, 4, 0.92) 0%,
+    rgba(136, 29, 5, 0.85) 50%,
+    rgba(165, 42, 15, 0.8) 100%
   );
 }
 
@@ -262,7 +262,7 @@
   width: 56px;
   height: 56px;
   border-radius: var(--radius-xl);
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+  background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-dark) 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -738,8 +738,8 @@
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(26, 54, 93, 0.3) 0%,
-    rgba(26, 54, 93, 0.8) 100%
+    rgba(136, 29, 5, 0.3) 0%,
+    rgba(136, 29, 5, 0.8) 100%
   );
   transition: opacity var(--transition-base);
   z-index: 1;
@@ -761,8 +761,8 @@
 .hover-zoom:hover .box-overlay {
   background: linear-gradient(
     180deg,
-    rgba(26, 54, 93, 0.2) 0%,
-    rgba(26, 54, 93, 0.7) 100%
+    rgba(136, 29, 5, 0.2) 0%,
+    rgba(136, 29, 5, 0.7) 100%
   );
 }
 

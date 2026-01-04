@@ -215,17 +215,19 @@ function Admin() {
   };
 
   return (
-    <div className="container mt-4 min-vh-100">
-      <h2>Admin Item Review Panel</h2>
-      <p className="text-muted mb-4">
-        {reviewFilter === "pending"
-          ? "Showing items pending review"
-          : reviewFilter === "All Reviews"
-          ? "Showing all items"
-          : `Showing ${reviewFilter} items`}
-        {" "}&bull;{" "}
-        <strong>{filteredItems.length}</strong> items
-      </p>
+    <div className="admin-container min-vh-100">
+      <div className="admin-header">
+        <h2>Admin Item Review Panel</h2>
+        <p className="admin-header-meta">
+          {reviewFilter === "pending"
+            ? "Showing items pending review"
+            : reviewFilter === "All Reviews"
+            ? "Showing all items"
+            : `Showing ${reviewFilter} items`}
+          {" "}&bull;{" "}
+          <strong>{filteredItems.length}</strong> items
+        </p>
+      </div>
 
       {/* Search */}
       <Row className="mb-4 g-3">
@@ -275,96 +277,60 @@ function Admin() {
       </Row>
 
       {/* Status filters */}
-      <Row className="mb-4">
-        <Col>
-          <div className="btn-group" role="group">
-            <button
-              onClick={() => setStatusFilter("lost")}
-              className={`btn ${
-                statusFilter === "lost"
-                  ? "btn-primary"
-                  : "btn-outline-secondary"
-              }`}
-            >
-              Lost Items
-            </button>
-            <button
-              onClick={() => setStatusFilter("found")}
-              className={`btn ${
-                statusFilter === "found"
-                  ? "btn-primary"
-                  : "btn-outline-secondary"
-              }`}
-            >
-              Found Items
-            </button>
-            <button
-              onClick={() => setStatusFilter("recovered")}
-              className={`btn ${
-                statusFilter === "recovered"
-                  ? "btn-primary"
-                  : "btn-outline-secondary"
-              }`}
-            >
-              Recovered Items
-            </button>
-            <button
-              onClick={() => setStatusFilter("All Statuses")}
-              className={`btn ${
-                statusFilter === "All Statuses"
-                  ? "btn-primary"
-                  : "btn-outline-secondary"
-              } ms-2`}
-            >
-              All
-            </button>
-          </div>
-        </Col>
-        <Col className="text-end">
-          <div className="btn-group" role="group">
-            <button
-              onClick={() => setReviewFilter("pending")}
-              className={`btn ${
-                reviewFilter === "pending"
-                  ? "btn-warning"
-                  : "btn-outline-secondary"
-              }`}
-            >
-              Pending ({items.filter(i => i.submissionStatus === "pending").length})
-            </button>
-            <button
-              onClick={() => setReviewFilter("approved")}
-              className={`btn ${
-                reviewFilter === "approved"
-                  ? "btn-success"
-                  : "btn-outline-secondary"
-              }`}
-            >
-              Approved
-            </button>
-            <button
-              onClick={() => setReviewFilter("disapproved")}
-              className={`btn ${
-                reviewFilter === "disapproved"
-                  ? "btn-danger"
-                  : "btn-outline-secondary"
-              }`}
-            >
-              Disapproved
-            </button>
-            <button
-              onClick={() => setReviewFilter("All Reviews")}
-              className={`btn ${
-                reviewFilter === "All Reviews"
-                  ? "btn-primary"
-                  : "btn-outline-secondary"
-              } ms-2`}
-            >
-              All
-            </button>
-          </div>
-        </Col>
-      </Row>
+      <div className="admin-filter-section">
+        <div className="admin-filter-group">
+          <button
+            onClick={() => setStatusFilter("lost")}
+            className={`admin-filter-btn ${statusFilter === "lost" ? "active" : ""}`}
+          >
+            Lost
+          </button>
+          <button
+            onClick={() => setStatusFilter("found")}
+            className={`admin-filter-btn ${statusFilter === "found" ? "active" : ""}`}
+          >
+            Found
+          </button>
+          <button
+            onClick={() => setStatusFilter("recovered")}
+            className={`admin-filter-btn ${statusFilter === "recovered" ? "active" : ""}`}
+          >
+            Recovered
+          </button>
+          <button
+            onClick={() => setStatusFilter("All Statuses")}
+            className={`admin-filter-btn ${statusFilter === "All Statuses" ? "active" : ""}`}
+          >
+            All
+          </button>
+        </div>
+        <div className="admin-filter-group">
+          <button
+            onClick={() => setReviewFilter("pending")}
+            className={`admin-filter-btn ${reviewFilter === "pending" ? "active-warning" : ""}`}
+          >
+            Pending
+          </button>
+          <button
+            onClick={() => setReviewFilter("approved")}
+            className={`admin-filter-btn ${reviewFilter === "approved" ? "active-success" : ""}`}
+          >
+            Approved
+          </button>
+          <button
+            onClick={() => setReviewFilter("disapproved")}
+            className={`admin-filter-btn ${reviewFilter === "disapproved" ? "active-danger" : ""}`}
+          >
+            Rejected
+          </button>
+          <button
+            onClick={() => setReviewFilter("All Reviews")}
+            className={`admin-filter-btn ${reviewFilter === "All Reviews" ? "active-primary" : ""}`}
+          >
+            All
+          </button>
+        </div>
+      </div>
 
       {/* Loading State */}
       {isLoading ? (
@@ -390,74 +356,82 @@ function Admin() {
             currentEntries.map((item, idx) => (
               <motion.div
                 key={item.id}
-                className="list-group-item d-flex align-items-start mb-3 bg-light shadow-sm"
+                className="admin-item-card"
                 initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: idx * 0.05 }}
               >
-                <img
-                  src={getDisplayImageUrl(item)}
-                  alt={item.itemName || "Item"}
-                  className="me-3 img-with-border"
-                  style={{
-                    width: "135px",
-                    height: "135px",
-                    objectFit: "cover",
-                    borderRadius: "8px",
-                    backgroundColor: "#f0f0f0",
-                  }}
-                  loading="lazy"
-                  onClick={() => handleItemClick(item.id)}
-                  onError={(e) => {
-                    e.target.src = "../images/noItem.png";
-                  }}
-                />
+                {/* Image - Vertically Centered */}
+                <div className="admin-item-image-container">
+                  <img
+                    src={getDisplayImageUrl(item)}
+                    alt={item.itemName || "Item"}
+                    className="admin-item-image"
+                    loading="lazy"
+                    onClick={() => handleItemClick(item.id)}
+                    onError={(e) => {
+                      e.target.src = "../images/noItem.png";
+                    }}
+                  />
+                </div>
+
+                {/* Content - Vertically Centered */}
                 <div
-                  className="flex-grow-1"
-                  style={{ cursor: "pointer" }}
+                  className="admin-item-content"
                   onClick={() => handleItemClick(item.id)}
                 >
-                  <h5>{item.itemName}</h5>
-                  <div className="mb-1 small text-muted">
-                    Type: {item.itemType ?? "—"}
-                  </div>
-                  <div className="mb-1 small text-muted">
-                    Color: {item.itemColors?.join(", ") || "Not specified"}
-                  </div>
+                  <h5 className="admin-item-title">{item.itemName}</h5>
+                  <p className="admin-item-meta">
+                    <strong>Type:</strong> {item.itemType ?? "—"}
+                  </p>
+                  <p className="admin-item-meta">
+                    <strong>Colors:</strong> {item.itemColors?.join(", ") || "Not specified"}
+                  </p>
                 </div>
-                <div className="text-end">
-                  <h5
-                    className={
-                      item.itemStatus === "recovered"
-                        ? "text-success mb-1"
-                        : "text-danger mb-1"
-                    }
-                  >
-                    {item.itemStatus?.toUpperCase() ?? "UNKNOWN"}
-                  </h5>
-                  <p className="small text-muted mb-1">
-                    time:{" "}
+
+                {/* Actions - Vertically Centered */}
+                <div className="admin-item-actions">
+                  <span className={`admin-item-status status-${item.itemStatus}`}>
+                    {item.itemStatus ?? "Unknown"}
+                  </span>
+                  <div className="admin-item-time">
                     {item.itemDate && item.itemTime
                       ? formatDate(`${item.itemDate} ${item.itemTime}`)
                       : "Not specified"}
-                  </p>
-                  <p className="small text-muted">{item.itemLocation ?? "—"}</p>
-                  <select
-                    className="form-select"
-                    value={item.submissionStatus}
-                    onChange={(e) =>
-                      handleSelectChange(
-                        item.id,
-                        e.target.value,
-                        item.itemName,
-                        item.userId
-                      )
-                    }
-                  >
-                    <option value="pending">Pending</option>
-                    <option value="approved">Approved</option>
-                    <option value="disapproved">Disapproved</option>
-                  </select>
+                  </div>
+                  <div className="admin-item-location">
+                    {item.itemLocation ?? "—"}
+                  </div>
+                  {/* Approval Buttons */}
+                  <div className="admin-approval-group">
+                    <button
+                      className={`admin-approval-btn ${item.submissionStatus === "pending" ? "active-pending" : ""}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleSelectChange(item.id, "pending", item.itemName, item.userId);
+                      }}
+                    >
+                      Pending
+                    </button>
+                    <button
+                      className={`admin-approval-btn ${item.submissionStatus === "approved" ? "active-approved" : ""}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleSelectChange(item.id, "approved", item.itemName, item.userId);
+                      }}
+                    >
+                      Approve
+                    </button>
+                    <button
+                      className={`admin-approval-btn ${item.submissionStatus === "disapproved" ? "active-disapproved" : ""}`}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleSelectChange(item.id, "disapproved", item.itemName, item.userId);
+                      }}
+                    >
+                      Reject
+                    </button>
+                  </div>
                 </div>
               </motion.div>
             ))

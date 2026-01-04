@@ -181,42 +181,56 @@ const Account = () => {
       </motion.div>
 
       <div className="text-center py-4" >
-        <button className="btn btn-primary me-2 btn-lg" onClick={() => navigate("/database")}>
+        <button
+          className="btn btn-lg me-2"
+          style={{
+            background: 'linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-dark) 100%)',
+            color: 'white',
+            border: 'none',
+            borderRadius: 'var(--radius-lg)',
+            padding: 'var(--space-3) var(--space-6)',
+          }}
+          onClick={() => navigate("/database")}
+        >
           Database
         </button>
         {isAdmin && (
-              <button className="btn btn-outline-primary me-2 btn-lg"  onClick={() => navigate("/admin")}>
-          Admin
-        </button>)}
-
+          <button
+            className="btn btn-lg"
+            style={{
+              background: 'transparent',
+              color: 'var(--color-accent)',
+              border: '2px solid var(--color-accent)',
+              borderRadius: 'var(--radius-lg)',
+              padding: 'var(--space-3) var(--space-6)',
+            }}
+            onClick={() => navigate("/admin")}
+          >
+            Admin
+          </button>
+        )}
       </div>
 
       {/* Stats */}
       <Container className="my-5">
         <Row className="g-4">
           <Col md={4}>
-            <Card className="text-center primary-border  shadow-sm">
-              <Card.Body>
-                <Card.Title>Your Lost Items</Card.Title>
-                <h2 className="text-primary">{yourLostItems}</h2>
-              </Card.Body>
-            </Card>
+            <div className="stat-card stat-card-primary">
+              <p className="stat-card-title">Your Lost Items</p>
+              <h2 className="stat-card-value stat-card-value-primary">{yourLostItems}</h2>
+            </div>
           </Col>
           <Col md={4}>
-            <Card className="text-center border-success shadow-sm">
-              <Card.Body>
-                <Card.Title>Your Total Items</Card.Title>
-                <h2 className="text-success">{totalItems}</h2>
-              </Card.Body>
-            </Card>
+            <div className="stat-card stat-card-success">
+              <p className="stat-card-title">Your Total Items</p>
+              <h2 className="stat-card-value stat-card-value-success">{totalItems}</h2>
+            </div>
           </Col>
           <Col md={4}>
-            <Card className="text-center border-warning shadow-sm">
-              <Card.Body>
-                <Card.Title>Your Items Under Review</Card.Title>
-                <h2 className="text-warning">{yourReviewedItems}</h2>
-              </Card.Body>
-            </Card>
+            <div className="stat-card stat-card-warning">
+              <p className="stat-card-title">Pending Review</p>
+              <h2 className="stat-card-value stat-card-value-warning">{yourReviewedItems}</h2>
+            </div>
           </Col>
         </Row>
       </Container>
@@ -240,9 +254,17 @@ const Account = () => {
               setShowMineOnly(!showMineOnly);
               setCurrentPage(1);
             }}
-            className={`btn ${
-              showMineOnly ? "btn-primary" : "btn-outline-secondary"
-            }`}
+            style={{
+              background: showMineOnly
+                ? 'linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-dark) 100%)'
+                : 'transparent',
+              color: showMineOnly ? 'white' : 'var(--color-gray-600)',
+              border: showMineOnly ? 'none' : '2px solid var(--color-gray-300)',
+              borderRadius: 'var(--radius-lg)',
+              padding: 'var(--space-2) var(--space-4)',
+              fontFamily: 'var(--font-display)',
+              fontWeight: 500,
+            }}
           >
             My Posts
           </button>
@@ -305,14 +327,22 @@ const Account = () => {
                         </div>
                       </Card.Text>
                       <button
-                        className="btn btn-outline-primary"
-                        size="sm"
+                        style={{
+                          background: 'transparent',
+                          color: 'var(--color-accent)',
+                          border: '2px solid var(--color-accent)',
+                          borderRadius: 'var(--radius-lg)',
+                          padding: 'var(--space-2) var(--space-4)',
+                          fontFamily: 'var(--font-display)',
+                          fontWeight: 500,
+                          fontSize: 'var(--text-sm)',
+                        }}
                         onClick={(e) => {
                           e.stopPropagation();
                           window.location.href = `/item/${item.id}`;
                         }}
                       >
-                        View & Claim
+                        View Details
                       </button>
                     </Card.Body>
                   </Card>
@@ -370,7 +400,15 @@ const Account = () => {
         )}
         <button
           type="button"
-          className="btn btn-primary"
+          style={{
+            background: 'linear-gradient(135deg, var(--color-secondary) 0%, var(--color-secondary-dark) 100%)',
+            color: 'white',
+            border: 'none',
+            borderRadius: 'var(--radius-lg)',
+            padding: 'var(--space-3) var(--space-6)',
+            fontFamily: 'var(--font-display)',
+            fontWeight: 500,
+          }}
           onClick={handleLogout}
         >
           Log Out
