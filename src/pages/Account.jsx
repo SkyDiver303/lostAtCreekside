@@ -1,12 +1,12 @@
 // src/pages/Account.jsx
-import React, { useEffect, useState,useMemo } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { Container, Row, Col, Button, Card, Form } from "react-bootstrap";
 import { getAuth, onAuthStateChanged } from "../firebase.js";
 import { doc, getDoc } from "../firebase.js";
 import { db } from "../firebase.js";
-import { listenToItems } from "../utils/database";
+import { listenToUserItems, listenToApprovedItems } from "../utils/database";
 import { formatDate } from "../utils/formatDate";
 import { useNavigate } from "react-router-dom";
 import AutocompleteInput from "../utils/AutoComplete.jsx";
@@ -18,7 +18,8 @@ const Account = () => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [userName, setUserName] = useState("Guest");
   const [loading, setLoading] = useState(true);
-  const [items, setItems] = useState([]);
+  const [userItems, setUserItems] = useState([]); // User's own items
+  const [approvedItems, setApprovedItems] = useState([]); // Public approved items
   const [searchQuery, setSearchQuery] = useState("");
   const [showMineOnly, setShowMineOnly] = useState(false);
   const entriesPerPage = 3;
@@ -33,7 +34,7 @@ const Account = () => {
     }
   };
 
-  // ── Auth listener ──────────────────────────────────────────────────────────
+  // Auth listener
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       if (currentUser) {
@@ -65,33 +66,46 @@ const Account = () => {
     return () => unsubscribe();
   }, [auth]);
 
+  // Fetch user's own items (optimized query)
   useEffect(() => {
-    const unsubscribe = listenToItems((fetchedItems) => {
-      setItems(fetchedItems); // store ALL items
+    if (!user) {
+      setUserItems([]);
+      return;
+    }
+
+    const unsubscribe = listenToUserItems(user.uid, (items) => {
+      setUserItems(items);
     });
+
+    return () => unsubscribe();
+  }, [user]);
+
+  // Fetch approved items for public view (optimized with limit)
+  useEffect(() => {
+    const unsubscribe = listenToApprovedItems(
+      (items) => {
+        setApprovedItems(items);
+      },
+      { maxItems: 50 } // Only need recent items for account page
+    );
 
     return () => unsubscribe();
   }, []);
 
-  // ── Stats (still public-only) ──────────────────────────────────────────────
-  const approvedItems = items.filter(
-    (item) => item.submissionStatus === "approved"
-  );
-
-  // ── Recent + Filters ───────────────────────────────────────────────────────
-  const visibleItems = showMineOnly
-    ? items.filter((item) => user && item.userId === user.uid) // ALL of mine (approved + not)
-    : approvedItems; // public view = approved only
-
-    const yourLostItems = items.filter(
-    (item) => item.itemStatus === "lost" && item.userId === user.uid
-  ).length
-  const totalItems = items.filter(
-    (item) => item.userId === user.uid
+  // Stats based on user's items
+  const yourLostItems = userItems.filter(
+    (item) => item.itemStatus === "lost"
   ).length;
-  const yourReviewedItems = items.filter(
-    (item) => item.submissionStatus === "pending" && item.userId === user.uid
+
+  const totalItems = userItems.length;
+
+  const yourReviewedItems = userItems.filter(
+    (item) => item.submissionStatus === "pending"
   ).length;
+
+  // Visible items based on toggle
+  const visibleItems = showMineOnly ? userItems : approvedItems;
+
   const recentItems = [...visibleItems]
     .sort((a, b) => {
       const dateA = new Date(`${a.itemDate} ${a.itemTime || ""}`);
@@ -110,10 +124,11 @@ const Account = () => {
 
   const itemNames = useMemo(
     () =>
-      [...new Set(items.map((item) => item.itemName).filter(Boolean))].sort(),
-    [items]
+      [...new Set(visibleItems.map((item) => item.itemName).filter(Boolean))].sort(),
+    [visibleItems]
   );
-  // ── Pagination ─────────────────────────────────────────────────────────────
+
+  // Pagination
   const totalPages = Math.ceil(filteredItems.length / entriesPerPage);
   const indexOfLastEntry = currentPage * entriesPerPage;
   const indexOfFirstEntry = indexOfLastEntry - entriesPerPage;
@@ -130,6 +145,11 @@ const Account = () => {
   };
 
   const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
+
+  // Get display image URL - prefer thumbnail for list view
+  const getDisplayImageUrl = (item) => {
+    return item.itemThumbnailUrl || item.itemImageUrl || "../images/noItem.png";
+  };
 
   if (loading) {
     return (
@@ -168,7 +188,7 @@ const Account = () => {
               <button className="btn btn-outline-primary me-2 btn-lg"  onClick={() => navigate("/admin")}>
           Admin
         </button>)}
-        
+
       </div>
 
       {/* Stats */}
@@ -258,11 +278,16 @@ const Account = () => {
                   >
                     <Card.Img
                       variant="top"
-                      src={item.itemImage || "../images/noItem.png"}
+                      src={getDisplayImageUrl(item)}
                       alt={item.itemName}
                       style={{
                         height: "200px",
                         objectFit: "cover",
+                        backgroundColor: "#f0f0f0",
+                      }}
+                      loading="lazy"
+                      onError={(e) => {
+                        e.target.src = "../images/noItem.png";
                       }}
                     />
                     <Card.Body>

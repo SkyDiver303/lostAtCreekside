@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
-import { listenToItems } from "../utils/database";
+import { listenToItem } from "../utils/database";
 import { formatDate } from "../utils/formatDate";
-import { Form, Modal, Button, Card, Badge, Row, Col } from "react-bootstrap";
+import { Form, Modal, Button, Row, Col } from "react-bootstrap";
 import { mail, receipt } from "../utils/message.js";
 import { getUserInfo } from "../utils/userinfo.js";
 import { auth } from "../firebase.js";
@@ -12,13 +12,14 @@ import { updateItemStatus } from "../utils/admin.js";
 const ItemDetail = () => {
   const { id } = useParams();
   const [item, setItem] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
   const [itemStatus, setItemStatus] = useState("");
   const [message, setMessage] = useState("");
   const [modalMessage, setModalMessage] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [showMessageForm, setShowMessageForm] = useState(false);
   const [itemEmail, setItemEmail] = useState("");
-  const currentUserId = auth.currentUser.uid;
+  const currentUserId = auth.currentUser?.uid;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -37,10 +38,12 @@ const ItemDetail = () => {
     }
   };
 
+  // Listen to single item instead of all items
   useEffect(() => {
-    const unsubscribe = listenToItems((items) => {
-      const selectedBike = items.find((b) => b.id === id);
-      setItem(selectedBike);
+    setIsLoading(true);
+    const unsubscribe = listenToItem(id, (itemData) => {
+      setItem(itemData);
+      setIsLoading(false);
     });
     return () => unsubscribe();
   }, [id]);
@@ -59,9 +62,35 @@ const ItemDetail = () => {
     }
   }, [item]);
 
-  if (!item) return <div className="container mt-4">Loading...</div>;
-
   const handleCloseModal = () => setShowModal(false);
+
+  // Loading state
+  if (isLoading) {
+    return (
+      <div className="container mt-4 text-center py-5">
+        <div className="spinner-border text-primary" role="status">
+          <span className="visually-hidden">Loading...</span>
+        </div>
+        <p className="mt-3 text-muted">Loading item details...</p>
+      </div>
+    );
+  }
+
+  // Not found state
+  if (!item) {
+    return (
+      <div className="container mt-4 text-center py-5">
+        <h3 className="text-muted">Item not found</h3>
+        <p className="text-muted">This item may have been removed or doesn't exist.</p>
+        <button
+          className="btn btn-primary mt-3"
+          onClick={() => window.history.back()}
+        >
+          Go Back
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="container mt-4">
@@ -93,12 +122,16 @@ const ItemDetail = () => {
 
       <div className="row text-muted">
         <div className="col-md-8">
+          {/* Full image URL for detail view */}
           <img
             src={item.itemImageUrl || "../images/noItem.png"}
             alt={item.itemName || "Item"}
             className="img-fluid mb-3 img-with-border"
             style={{ maxWidth: "100%", height: "auto" }}
             loading="lazy"
+            onError={(e) => {
+              e.target.src = "../images/noItem.png";
+            }}
           />
         </div>
         <div className="col-md-4">

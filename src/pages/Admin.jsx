@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { motion } from "framer-motion";
-import { listenToItems } from "../utils/database";
+import { listenToAdminItems } from "../utils/database";
 import { updateSubmissionStatus } from "../utils/admin";
 import { useNavigate } from "react-router-dom";
 import { Row, Col, Form } from "react-bootstrap";
@@ -10,7 +10,6 @@ import { formatDate } from "../utils/formatDate";
 import MultiSelectDropdown from "../utils/multiSelect";
 import AutocompleteInput from "../utils/AutoComplete";
 
-// ─────────────────────────────────────────────────────────
 // Debounce hook
 function useDebounce(value, delay = 350) {
   const [debounced, setDebounced] = useState(value);
@@ -23,7 +22,6 @@ function useDebounce(value, delay = 350) {
   return debounced;
 }
 
-// ─────────────────────────────────────────────────────────
 // Filter options
 const allFilterOptions = [
   ...colors.map((c) => ({ category: "Color", label: c, value: `color:${c}` })),
@@ -37,6 +35,7 @@ const allFilterOptions = [
 
 function Admin() {
   const [items, setItems] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   const [searchNameRaw, setSearchNameRaw] = useState("");
   const [searchDescRaw, setSearchDescRaw] = useState("");
@@ -46,27 +45,37 @@ function Admin() {
 
   const [selectedFilters, setSelectedFilters] = useState([]);
   const [statusFilter, setStatusFilter] = useState("All Statuses");
-  const [reviewFilter, setReviewFilter] = useState("All Reviews");
+  // Default to pending items for admin review
+  const [reviewFilter, setReviewFilter] = useState("pending");
 
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
 
   const [currentPage, setCurrentPage] = useState(1);
-  const entriesPerPage = 2;
+  const entriesPerPage = 10; // Increased from 2 for better UX
   const navigate = useNavigate();
+
   const handleItemClick = (itemId) => {
     navigate(`/item/${itemId}`);
   };
 
-  // ─────────────────────────────────────────────────────────
-  // Fetch items
+  // Fetch items with server-side filtering by submission status
   useEffect(() => {
-    const unsubscribe = listenToItems(
-      (items) => setItems(items),
-      (err) => console.error(err)
+    setIsLoading(true);
+    const unsubscribe = listenToAdminItems(
+      (fetchedItems) => {
+        setItems(fetchedItems);
+        setIsLoading(false);
+      },
+      {
+        submissionStatus: reviewFilter,
+        maxItems: 100 // Reasonable limit for admin
+      }
     );
     return () => unsubscribe();
-  }, []);
+  }, [reviewFilter]);
+
+  // Reset page when filters change
   useEffect(() => {
     setCurrentPage(1);
   }, [
@@ -79,7 +88,6 @@ function Admin() {
     dateTo,
   ]);
 
-  // ─────────────────────────────────────────────────────────
   // Helpers for multi-select
   const selectedColors = selectedFilters
     .filter((f) => f.startsWith("color:"))
@@ -105,7 +113,6 @@ function Admin() {
     ]);
   };
 
-  // ─────────────────────────────────────────────────────────
   // Autocomplete suggestions
   const itemNames = useMemo(
     () => [...new Set(items.map((i) => i.itemName).filter(Boolean))].sort(),
@@ -126,15 +133,14 @@ function Admin() {
     [items]
   );
 
-  // ─────────────────────────────────────────────────────────
-  // Filtering logic
+  // Client-side filtering for text search, colors, dates
   const filteredItems = useMemo(() => {
     return items.filter((item) => {
-      const matchesName = item.itemName
+      const matchesName = !searchName || item.itemName
         ?.toLowerCase()
         .includes(searchName.toLowerCase());
 
-      const matchesDesc =
+      const matchesDesc = !searchDescription ||
         item.itemDescription
           ?.toLowerCase()
           .includes(searchDescription.toLowerCase()) ||
@@ -155,10 +161,6 @@ function Admin() {
       const matchesStatus =
         statusFilter === "All Statuses" || item.itemStatus === statusFilter;
 
-      const matchesReview =
-        reviewFilter === "All Reviews" ||
-        item.submissionStatus === reviewFilter;
-
       let matchesDate = true;
       if (dateFrom || dateTo) {
         const d = item.itemDate ? new Date(item.itemDate) : null;
@@ -178,13 +180,11 @@ function Admin() {
         matchesLocation &&
         matchesType &&
         matchesStatus &&
-        matchesReview &&
         matchesDate
       );
     });
-  });
+  }, [items, searchName, searchDescription, selectedColors, selectedLocation, selectedType, statusFilter, dateFrom, dateTo]);
 
-  // ─────────────────────────────────────────────────────────
   // Pagination
   const totalPages = Math.ceil(filteredItems.length / entriesPerPage);
   const indexOfLastEntry = currentPage * entriesPerPage;
@@ -193,6 +193,7 @@ function Admin() {
     indexOfFirstEntry,
     indexOfLastEntry
   );
+
   const handlePageChange = (pageNumber) => {
     if (pageNumber >= 1 && pageNumber <= totalPages) {
       setCurrentPage(pageNumber);
@@ -208,10 +209,23 @@ function Admin() {
     );
   };
 
-  // ─────────────────────────────────────────────────────────
+  // Get display image URL - prefer thumbnail for list view
+  const getDisplayImageUrl = (item) => {
+    return item.itemThumbnailUrl || item.itemImageUrl || "../images/noItem.png";
+  };
+
   return (
     <div className="container mt-4 min-vh-100">
       <h2>Admin Item Review Panel</h2>
+      <p className="text-muted mb-4">
+        {reviewFilter === "pending"
+          ? "Showing items pending review"
+          : reviewFilter === "All Reviews"
+          ? "Showing all items"
+          : `Showing ${reviewFilter} items`}
+        {" "}&bull;{" "}
+        <strong>{filteredItems.length}</strong> items
+      </p>
 
       {/* Search */}
       <Row className="mb-4 g-3">
@@ -309,30 +323,30 @@ function Admin() {
         <Col className="text-end">
           <div className="btn-group" role="group">
             <button
+              onClick={() => setReviewFilter("pending")}
+              className={`btn ${
+                reviewFilter === "pending"
+                  ? "btn-warning"
+                  : "btn-outline-secondary"
+              }`}
+            >
+              Pending ({items.filter(i => i.submissionStatus === "pending").length})
+            </button>
+            <button
               onClick={() => setReviewFilter("approved")}
               className={`btn ${
                 reviewFilter === "approved"
-                  ? "btn-primary"
+                  ? "btn-success"
                   : "btn-outline-secondary"
               }`}
             >
               Approved
             </button>
             <button
-              onClick={() => setReviewFilter("pending")}
-              className={`btn ${
-                reviewFilter === "pending"
-                  ? "btn-primary"
-                  : "btn-outline-secondary"
-              }`}
-            >
-              Pending
-            </button>
-            <button
               onClick={() => setReviewFilter("disapproved")}
               className={`btn ${
                 reviewFilter === "disapproved"
-                  ? "btn-primary"
+                  ? "btn-danger"
                   : "btn-outline-secondary"
               }`}
             >
@@ -352,81 +366,107 @@ function Admin() {
         </Col>
       </Row>
 
-      {/* Results */}
-      <div>
-        {currentEntries.map((item, idx) => (
-          <motion.div
-            key={item.id}
-            className="list-group-item d-flex align-items-start mb-3 bg-light shadow-sm"
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: idx * 0.08 }}
-          >
-            <img
-              src={item.itemImageUrl || "../images/noItem.png"}
-              alt={item.itemName || "Item"}
-              className="me-3 img-with-border"
-              style={{
-                width: "135px",
-                height: "135px",
-                objectFit: "cover",
-                borderRadius: "8px",
-              }}
-              loading="lazy"
-              onClick={() => handleItemClick(item.id)}
-            />
-            <div
-              className="flex-grow-1"
-              style={{ cursor: "pointer" }}
-              onClick={() => handleItemClick(item.id)}
-            >
-              <h5>{item.itemName}</h5>
-              <div className="mb-1 small text-muted">
-                Type: {item.itemType ?? "—"}
-              </div>
-              <div className="mb-1 small text-muted">
-                Color: {item.itemColors?.join(", ") || "Not specified"}
-              </div>
+      {/* Loading State */}
+      {isLoading ? (
+        <div className="text-center py-5">
+          <div className="spinner-border text-primary" role="status">
+            <span className="visually-hidden">Loading...</span>
+          </div>
+          <p className="mt-3 text-muted">Loading items...</p>
+        </div>
+      ) : (
+        /* Results */
+        <div>
+          {currentEntries.length === 0 ? (
+            <div className="text-center py-5">
+              <h4 className="text-muted">No items found</h4>
+              <p className="text-muted">
+                {reviewFilter === "pending"
+                  ? "No items pending review!"
+                  : "Try adjusting your filters."}
+              </p>
             </div>
-            <div className="text-end">
-              <h5
-                className={
-                  item.itemStatus === "recovered"
-                    ? "text-success mb-1"
-                    : "text-danger mb-1"
-                }
+          ) : (
+            currentEntries.map((item, idx) => (
+              <motion.div
+                key={item.id}
+                className="list-group-item d-flex align-items-start mb-3 bg-light shadow-sm"
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: idx * 0.05 }}
               >
-                {item.itemStatus?.toUpperCase() ?? "UNKNOWN"}
-              </h5>
-              <p className="small text-muted mb-1">
-                time:{" "}
-                {item.itemDate && item.itemTime
-                  ? formatDate(`${item.itemDate} ${item.itemTime}`)
-                  : "Not specified"}
-              </p>{" "}
-              <p className="small text-muted">{item.itemLocation ?? "—"}</p>
-              <select
-                className="form-select"
-                value={item.submissionStatus}
-                onChange={(e) =>
-                  handleSelectChange(
-                    item.id,
-                    e.target.value,
-                    item.itemName,
-                    item.userId
-                  )
-                }
-              >
-                <option value="pending">Pending</option>
-                <option value="approved">Approved</option>
-                <option value="disapproved">Disapproved</option>
-              </select>
-            </div>
-          </motion.div>
-        ))}
-      </div>
+                <img
+                  src={getDisplayImageUrl(item)}
+                  alt={item.itemName || "Item"}
+                  className="me-3 img-with-border"
+                  style={{
+                    width: "135px",
+                    height: "135px",
+                    objectFit: "cover",
+                    borderRadius: "8px",
+                    backgroundColor: "#f0f0f0",
+                  }}
+                  loading="lazy"
+                  onClick={() => handleItemClick(item.id)}
+                  onError={(e) => {
+                    e.target.src = "../images/noItem.png";
+                  }}
+                />
+                <div
+                  className="flex-grow-1"
+                  style={{ cursor: "pointer" }}
+                  onClick={() => handleItemClick(item.id)}
+                >
+                  <h5>{item.itemName}</h5>
+                  <div className="mb-1 small text-muted">
+                    Type: {item.itemType ?? "—"}
+                  </div>
+                  <div className="mb-1 small text-muted">
+                    Color: {item.itemColors?.join(", ") || "Not specified"}
+                  </div>
+                </div>
+                <div className="text-end">
+                  <h5
+                    className={
+                      item.itemStatus === "recovered"
+                        ? "text-success mb-1"
+                        : "text-danger mb-1"
+                    }
+                  >
+                    {item.itemStatus?.toUpperCase() ?? "UNKNOWN"}
+                  </h5>
+                  <p className="small text-muted mb-1">
+                    time:{" "}
+                    {item.itemDate && item.itemTime
+                      ? formatDate(`${item.itemDate} ${item.itemTime}`)
+                      : "Not specified"}
+                  </p>
+                  <p className="small text-muted">{item.itemLocation ?? "—"}</p>
+                  <select
+                    className="form-select"
+                    value={item.submissionStatus}
+                    onChange={(e) =>
+                      handleSelectChange(
+                        item.id,
+                        e.target.value,
+                        item.itemName,
+                        item.userId
+                      )
+                    }
+                  >
+                    <option value="pending">Pending</option>
+                    <option value="approved">Approved</option>
+                    <option value="disapproved">Disapproved</option>
+                  </select>
+                </div>
+              </motion.div>
+            ))
+          )}
+        </div>
+      )}
+
       {/* Pagination */}
-      {totalPages > 1 && (
+      {totalPages > 1 && !isLoading && (
         <nav aria-label="Page navigation" className="mt-5">
           <ul className="pagination justify-content-center">
             <li className={`page-item ${currentPage === 1 ? "disabled" : ""}`}>
